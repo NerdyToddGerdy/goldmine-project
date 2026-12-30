@@ -500,3 +500,33 @@ describe("migrateToLatest", () => {
 });
 
 
+
+describe('driver refund (v39 → v40)', () => {
+    const v39 = (extra: object) => ({ version: 39, gold: 100, ...extra });
+
+    it('gives back the 5,000 oz a hired driver cost', () => {
+        expect(migrateToLatest(v39({ hasDriver: true, driverCapUpgrades: 0 }), 39).gold).toBe(5100);
+    });
+
+    it('gives back each Larger Carrier upgrade too (250, 400, 640 oz)', () => {
+        const gold = (driverCapUpgrades: number) => migrateToLatest(v39({ hasDriver: true, driverCapUpgrades }), 39).gold;
+        expect([1, 2, 3].map(gold)).toEqual([5350, 5750, 6390]);
+    });
+
+    it('caps a damaged upgrade count at the three that were sold', () => {
+        expect(migrateToLatest(v39({ hasDriver: true, driverCapUpgrades: 999 }), 39).gold).toBe(6390);
+    });
+
+    it('gives nothing to a save that never hired one', () => {
+        expect(migrateToLatest(v39({ hasDriver: false }), 39).gold).toBe(100);
+    });
+
+    it('reaches older saves on their way up', () => {
+        expect(migrateToLatest({ version: 38, gold: 100, hasDriver: true, driverCapUpgrades: 0 }, 38).gold).toBe(5100);
+    });
+
+    it('is paid once', () => {
+        const once = migrateToLatest(v39({ hasDriver: true }), 39);
+        expect(migrateToLatest(once, once.version).gold).toBe(5100);
+    });
+});

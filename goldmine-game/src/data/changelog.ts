@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.34.3',
+        date: '2026-12-30',
+        title: 'Driver refund',
+        changes: [
+            'Saves from before v1.32 now get back the gold spent on the old driver and his carrier upgrades. Hire a new driver for your crew with it',
+        ],
+    },
+    {
         version: 'v1.34.2',
         date: '2026-12-30',
         title: 'Miner cleaned up, gold bars no longer lost',
