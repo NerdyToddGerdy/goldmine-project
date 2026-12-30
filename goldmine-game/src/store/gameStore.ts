@@ -859,7 +859,8 @@ export const gameStore = createStore<GameState>()(
                     dirt: migrated.dirt,
                     paydirt: migrated.paydirt,
                     gold: migrated.gold,
-                    goldAtMine: migrated.goldAtMine,
+                    // Cargo on the road goes back to mine stock, as it does on reload: the trip isn't saved
+                    goldAtMine: migrated.goldAtMine + migrated.driverCarryingFlakes,
                     employees: migrated.employees,
                     roleSlots: migrated.roleSlots,
                     storyNPCs: migrated.storyNPCs,
@@ -900,10 +901,11 @@ export const gameStore = createStore<GameState>()(
                     furnaceFilled: migrated.furnaceFilled,
                     furnaceRunning: migrated.furnaceRunning,
                     furnaceBars: migrated.furnaceBars,
-                    goldBarsAtMine: migrated.goldBarsAtMine,
+                    goldBarsAtMine: migrated.goldBarsAtMine + migrated.driverCarryingBars,
                     goldBars: migrated.goldBars,
-                    driverCarryingFlakes: migrated.driverCarryingFlakes,
-                    driverCarryingBars: migrated.driverCarryingBars,
+                    driverCarryingFlakes: 0,
+                    driverCarryingBars: 0,
+                    driverTripTicks: 0,
                     goldBarsCertified: migrated.goldBarsCertified,
                     postedJobs: migrated.postedJobs,
                     hasExcavator: migrated.hasExcavator,
@@ -1744,9 +1746,10 @@ export const gameStore = createStore<GameState>()(
                     if (s.hasFurnace) {
                         // Furnace worker automation: auto-load, auto-start, auto-collect
                         if (hasActiveFurnaceOp) {
-                            // Auto-load: move gold flakes from mine stock → furnaceFilled
+                            // Auto-load: move gold flakes from mine stock → furnaceFilled.
+                            // Not on the tick the player reaches town: those flakes were just sold.
                             const goldAvailable = s.goldAtMine + goldGained - driverLoadedFlakes;
-                            if (goldAvailable > 0 && newFurnaceFilled < FURNACE_CAPACITY) {
+                            if (!arrivedAtTown && goldAvailable > 0 && newFurnaceFilled < FURNACE_CAPACITY) {
                                 const space = FURNACE_CAPACITY - newFurnaceFilled;
                                 const autoTransfer = Math.min(goldAvailable, space);
                                 newFurnaceFilled += autoTransfer;
@@ -1872,7 +1875,7 @@ export const gameStore = createStore<GameState>()(
                             ? 0  // bars move to goldBars (at town) on arrival
                             : Math.max(0, newGoldBarsAtMine),
                         // goldBars: bars at town — accumulate on delivery, sold manually
-                        goldBars: newGoldBars + (arrivedAtTown ? newGoldBarsAtMine : driverDepositedBars),
+                        goldBars: newGoldBars + driverDepositedBars + (arrivedAtTown ? newGoldBarsAtMine : 0),
                         goldBarsCertified: arrivedAtTown
                             ? 0  // cleared on town arrival (converted to gold via travelDeliveredGold)
                             : newGoldBarsCertified,
@@ -1882,7 +1885,7 @@ export const gameStore = createStore<GameState>()(
                         driverCarryingFlakes: newDriverCarryingFlakes,
                         driverCarryingBars: newDriverCarryingBars,
                         // runGoldMined: advances on gold wallet delivery (flakes + certified); bars counted on sell
-                        runGoldMined: s.runGoldMined + (arrivedAtTown ? travelDeliveredGold : driverDepositedGold),
+                        runGoldMined: s.runGoldMined + travelDeliveredGold + driverDepositedGold,
                         totalGoldExtracted: s.totalGoldExtracted + goldGained,
                         isTraveling: newIsTraveling,
                         travelProgress: newTravelProgress,

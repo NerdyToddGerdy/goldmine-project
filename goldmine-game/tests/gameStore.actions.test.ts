@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     gameStore,
     EQUIPMENT,
+    JOB_POSTING_COSTS,
+    FIXED_DT_MS,
+    getTravelDurationTicks,
     VEHICLE_TIERS,
-    DRIVER_COST,
     MAX_GEAR_UPGRADE_LEVEL,
     DETECT_PROGRESS_PER_CLICK,
     DETECT_TARGET_MIN,
@@ -12,6 +14,7 @@ import {
     PATCH_CAPACITY_MAX,
     makeCommonEmployee,
 } from '../src/store/gameStore';
+import { SCHEMA_VERSION } from '../src/store/schema';
 
 // Stub browser globals so actions that call window/document don't throw
 beforeEach(() => {
@@ -162,21 +165,21 @@ describe('collectBars', () => {
         expect(gameStore.getState().goldBars).toBe(1.0);
     });
 
-    it('pulls furnaceBars into goldBars (mine stock), does not convert to wallet gold', () => {
-        gameStore.setState({ furnaceBars: 3.5, goldBars: 1.0, gold: 0 });
+    it('moves furnaceBars into mine stock, not town stock or wallet gold', () => {
+        gameStore.setState({ furnaceBars: 3.5, goldBarsAtMine: 1.0, goldBars: 0, gold: 0 });
         gameStore.getState().collectBars();
         const s = gameStore.getState();
-        // furnaceBars moved to goldBars; wallet gold unchanged
-        expect(s.goldBars).toBeCloseTo(4.5, 8);
+        expect(s.goldBarsAtMine).toBeCloseTo(4.5, 8);
         expect(s.furnaceBars).toBe(0);
+        expect(s.goldBars).toBe(0);
         expect(s.gold).toBe(0);
     });
 
-    it('accumulates goldBars from multiple collects', () => {
-        gameStore.setState({ furnaceBars: 2.0, goldBars: 3.0 });
+    it('leaves bars already in town alone', () => {
+        gameStore.setState({ furnaceBars: 2.0, goldBarsAtMine: 0, goldBars: 3.0 });
         gameStore.getState().collectBars();
-        expect(gameStore.getState().goldBars).toBeCloseTo(5.0, 8);
-        expect(gameStore.getState().furnaceBars).toBe(0);
+        expect(gameStore.getState().goldBarsAtMine).toBeCloseTo(2.0, 8);
+        expect(gameStore.getState().goldBars).toBe(3.0);
     });
 });
 
@@ -205,11 +208,18 @@ describe('reset', () => {
         expect(gameStore.getState().npcLevels.trader).toBe(2);
     });
 
-    it('resets vehicleTier and hasDriver', () => {
-        gameStore.setState({ vehicleTier: 2, hasDriver: true });
+    it('resets vehicleTier and recalls the driver', () => {
+        gameStore.setState({
+            vehicleTier: 2, employees: [makeCommonEmployee('driver', 'Driver')],
+            driverTripTicks: 5, driverCarryingFlakes: 3, driverCarryingBars: 2,
+        });
         gameStore.getState().reset();
-        expect(gameStore.getState().vehicleTier).toBe(0);
-        expect(gameStore.getState().hasDriver).toBe(false);
+        const s = gameStore.getState();
+        expect(s.vehicleTier).toBe(0);
+        expect(s.employees).toEqual([]);
+        expect(s.driverTripTicks).toBe(0);
+        expect(s.driverCarryingFlakes).toBe(0);
+        expect(s.driverCarryingBars).toBe(0);
     });
 });
 
@@ -346,9 +356,9 @@ describe('buyUpgrade equipment', () => {
 
 // fireWorker removed — role assignment handled by #114.
 
-// ─── buyVehicle / buyDriver ───────────────────────────────────────────────────
+// ─── buyVehicle / driver job ──────────────────────────────────────────────────
 
-describe('buyVehicle and buyDriver', () => {
+describe('buyVehicle and the driver job', () => {
     it('buyVehicle tier 1 succeeds with sufficient gold', () => {
         const cost = VEHICLE_TIERS[1].cost; // 150
         gameStore.setState({ gold: 300, vehicleTier: 0 });
@@ -363,16 +373,22 @@ describe('buyVehicle and buyDriver', () => {
         expect(gameStore.getState().vehicleTier).toBe(0);
     });
 
-    it('buyDriver requires vehicleTier >= 2', () => {
-        gameStore.setState({ gold: 9999, vehicleTier: 1, hasDriver: false });
-        expect(gameStore.getState().buyDriver()).toBe(false);
+    // The driver is a crew role since v1.32: post the job, then assign someone to it.
+    it('posting the driver job costs its fee, once', () => {
+        const cost = JOB_POSTING_COSTS.driver!;
+        gameStore.setState({ gold: cost + 50, hasSluiceBox: true });
+        expect(gameStore.getState().postJob('driver')).toBe(true);
+        expect(gameStore.getState().postedJobs.driver).toBe(true);
+        expect(gameStore.getState().gold).toBeCloseTo(50, 8);
+        gameStore.setState({ gold: 9999 });
+        expect(gameStore.getState().postJob('driver')).toBe(false);
+        expect(gameStore.getState().gold).toBe(9999);
     });
 
-    it('buyDriver succeeds with vehicleTier >= 2 and sufficient gold', () => {
-        gameStore.setState({ gold: 9999, vehicleTier: 2, hasDriver: false });
-        expect(gameStore.getState().buyDriver()).toBe(true);
-        expect(gameStore.getState().hasDriver).toBe(true);
-        expect(gameStore.getState().gold).toBeCloseTo(9999 - DRIVER_COST, 8);
+    it('posting the driver job fails without enough gold', () => {
+        gameStore.setState({ gold: JOB_POSTING_COSTS.driver! - 1, hasSluiceBox: true });
+        expect(gameStore.getState().postJob('driver')).toBe(false);
+        expect(gameStore.getState().postedJobs.driver).toBeFalsy();
     });
 });
 
@@ -382,7 +398,7 @@ describe('exportSave and importSave', () => {
     it('exportSave returns valid JSON with current schema version', () => {
         const json = gameStore.getState().exportSave();
         const parsed = JSON.parse(json);
-        expect(parsed.version).toBe(39);
+        expect(parsed.version).toBe(SCHEMA_VERSION);
     });
 
     it('exportSave round-trips through importSave', () => {
@@ -393,6 +409,19 @@ describe('exportSave and importSave', () => {
         const s = gameStore.getState();
         expect(s.gold).toBe(7);
         expect(s.seasonNumber).toBe(3);
+    });
+
+    it('a save exported mid-haul keeps the cargo when imported', () => {
+        const run = (n: number) => gameStore.getState().stepSimulation(FIXED_DT_MS * (n + 0.5));
+        gameStore.setState({ vehicleTier: 1, employees: [makeCommonEmployee('driver', 'Driver')], goldBarsAtMine: 5 });
+        run(3);
+        expect(gameStore.getState().driverCarryingBars).toBeCloseTo(5, 8);
+        const json = gameStore.getState().exportSave();
+        gameStore.getState().hardResetSave();
+        gameStore.getState().importSave(json);
+        gameStore.setState({ goldBarsAtMine: gameStore.getState().goldBarsAtMine + 1 });
+        run(getTravelDurationTicks(1));
+        expect(gameStore.getState().goldBars).toBeCloseTo(6, 8);
     });
 
     it('importSave with v1 payload migrates correctly', () => {

@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.34.2',
+        date: '2026-12-30',
+        title: 'Miner cleaned up, gold bars no longer lost',
+        changes: [
+            'The miner no longer stands on a checkered square, and the walk and dig animations are steady',
+            'Fixed: bars your driver delivered vanished if you reached town at the same moment',
+            'Fixed: a save exported while the driver was hauling could lose the cargo when imported',
+            'Fixed: with a furnace operator, flakes sold on reaching town were also loaded into the furnace',
+            'Added a link to more games at nerdygerdy.net',
+        ],
+    },
+    {
         version: 'v1.34.1',
         date: '2026-04-22',
         title: 'Heavy Machinery visible at the Mine',

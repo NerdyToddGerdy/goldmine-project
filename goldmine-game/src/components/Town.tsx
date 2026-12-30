@@ -75,14 +75,14 @@ export function Town() {
                         </div>
                         <SpriteAnimation
                             src={minerWalkSrc}
-                            frameWidth={352} frameHeight={256}
-                            totalWidth={1408} totalHeight={768}
+                            frameWidth={108} frameHeight={148}
+                            totalWidth={432} totalHeight={296}
                             frameCount={4}
-                            rowIndex={2}
+                            rowIndex={1}
                             fps={8}
-                            displayHeight={56}
+                            displayHeight={48}
                             playing={true}
-                            className="absolute pointer-events-none transition-all duration-100"
+                            className="absolute pointer-events-none transition-[left] duration-100"
                             style={{ left: `${100 - travelPct}%`, top: '50%', transform: 'translateX(-50%) translateY(-50%)' }}
                         />
                     </div>

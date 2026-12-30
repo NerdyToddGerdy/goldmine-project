@@ -148,14 +148,14 @@ export function Mine() {
                                 </div>
                                 <SpriteAnimation
                                     src={minerWalkSrc}
-                                    frameWidth={352} frameHeight={256}
-                                    totalWidth={1408} totalHeight={768}
+                                    frameWidth={108} frameHeight={148}
+                                    totalWidth={432} totalHeight={296}
                                     frameCount={4}
-                                    rowIndex={travelDestination === 'town' ? 1 : 2}
+                                    rowIndex={travelDestination === 'town' ? 0 : 1}
                                     fps={8}
-                                    displayHeight={56}
+                                    displayHeight={48}
                                     playing={true}
-                                    className="absolute pointer-events-none transition-all duration-100"
+                                    className="absolute pointer-events-none transition-[left] duration-100"
                                     style={{ left: `${travelPct}%`, top: '50%', transform: 'translateX(-50%) translateY(-50%)' }}
                                 />
                             </div>
@@ -307,14 +307,13 @@ export function Mine() {
                     <div className="flex justify-center">
                         <SpriteAnimation
                             src={minerDigSrc}
-                            frameWidth={342} frameHeight={768}
-                            totalWidth={1368} totalHeight={768}
+                            frameWidth={185} frameHeight={293}
+                            totalWidth={740} totalHeight={293}
                             frameCount={4}
                             rowIndex={0}
                             fps={6}
-                            displayHeight={80}
+                            displayHeight={96}
                             playing={scoopAnimating}
-                            style={{ mixBlendMode: 'multiply' }}
                         />
                     </div>
 

@@ -2,8 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     gameStore,
     getEmployeeLevel,
-    computeEmployeeStats,
-    STAT_BASE,
+    getEmployeeRolePower,
+    SKILL_BASE,
+    SKILL_PER_LEVEL,
     EMPLOYEE_LEVEL_CAPS,
     EMPLOYEE_XP_RATE,
     FIXED_DT_MS,
@@ -179,47 +180,35 @@ describe('XP preserved on role reassignment', () => {
     });
 });
 
-// ─── computeEmployeeStats ─────────────────────────────────────────────────────
+// ─── getEmployeeRolePower ─────────────────────────────────────────────────────
+// v1.33 replaced the brawn/dexterity/technical/hustle stats with one skill per role.
 
-describe('computeEmployeeStats', () => {
-    it('fresh common employee has all stats at 1', () => {
-        const emp = generateEmployee();
-        emp.rarity = 'common';
-        emp.xpByRole = {};
-        const stats = computeEmployeeStats(emp);
-        expect(stats.brawn).toBe(STAT_BASE['common']);
-        expect(stats.dexterity).toBe(STAT_BASE['common']);
-        expect(stats.technical).toBe(STAT_BASE['common']);
-        expect(stats.hustle).toBe(STAT_BASE['common']);
+describe('getEmployeeRolePower', () => {
+    const employee = (rarity: Rarity, xpByRole = {}) => ({ ...generateEmployee(), rarity, xpByRole });
+
+    it('starts at ×1.0 for a common employee in every role', () => {
+        const emp = employee('common');
+        expect(getEmployeeRolePower(emp, 'miner')).toBe(1);
+        expect(getEmployeeRolePower(emp, 'driver')).toBe(1);
     });
 
-    it('common miner at level 5 has brawn=6, hustle=2', () => {
-        const emp = generateEmployee();
-        emp.rarity = 'common';
+    it('starts higher for rarer employees', () => {
+        const start = (r: Rarity) => getEmployeeRolePower(employee(r), 'miner');
+        const all = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as Rarity[]).map(start);
+        expect(all).toEqual([...all].sort((a, b) => a - b));
+        expect(new Set(all).size).toBe(5);
+        expect(start('rare')).toBe(SKILL_BASE.rare);
+    });
+
+    it('grows with level in that role: a level 5 common miner is ×2.5', () => {
         // XP for level 5 = 5^2 * 10 = 250
-        emp.xpByRole = { miner: 250 };
-        const stats = computeEmployeeStats(emp);
-        expect(stats.brawn).toBe(1 + 5);     // base 1 + level 5
-        expect(stats.hustle).toBe(1 + 1);    // base 1 + floor(5/5)=1
-        expect(stats.dexterity).toBe(1);     // no prospector XP
-        expect(stats.technical).toBe(1);     // no tech-role XP
+        expect(getEmployeeRolePower(employee('common', { miner: 250 }), 'miner')).toBeCloseTo(2.5, 8);
     });
 
-    it('rare starts at base 3', () => {
-        const emp = generateEmployee();
-        emp.rarity = 'rare';
-        emp.xpByRole = {};
-        const stats = computeEmployeeStats(emp);
-        expect(stats.brawn).toBe(3);
-        expect(stats.hustle).toBe(3);
-    });
-
-    it('hustle grows from total levels across all roles', () => {
-        const emp = generateEmployee();
-        emp.rarity = 'common';
-        // L3 miner (xp=90) + L2 prospector (xp=40) = 5 total levels → +1 hustle
-        emp.xpByRole = { miner: 90, prospector: 40 };
-        const stats = computeEmployeeStats(emp);
-        expect(stats.hustle).toBe(1 + 1); // base + floor(5/5)
+    it('experience in one role does not raise another', () => {
+        const emp = employee('common', { miner: 90, prospector: 40 });
+        expect(getEmployeeRolePower(emp, 'miner')).toBeCloseTo(1 + 3 * SKILL_PER_LEVEL, 8);
+        expect(getEmployeeRolePower(emp, 'prospector')).toBeCloseTo(1 + 2 * SKILL_PER_LEVEL, 8);
+        expect(getEmployeeRolePower(emp, 'hauler')).toBe(1);
     });
 });

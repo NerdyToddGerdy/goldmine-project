@@ -10,7 +10,9 @@ import {
     PROSPECTOR_PAN_RATE,
     SLUICE_EXTRACTION_RATE,
     makeCommonEmployee,
-    computeEmployeeStats,
+    getEmployeeRolePower,
+    DRIVER_BASE_CAPACITY,
+    DRIVER_CAP_RATE,
     FLAKES_HAUL_FEE,
 } from '../src/store/gameStore';
 
@@ -72,10 +74,9 @@ describe('stepSimulation accumulator', () => {
 
 describe('miner fill rate per tick', () => {
     it('1 shovel fills bucket at correct rate', () => {
-        // common L0: brawn=1, hustle=1 → power=sqrt(1)*0.5+sqrt(1)*0.25=0.75; dirtPerTick = (0.75 * MINER_DIRT_RATE) / 60
+        // common, level 0: power 1
         const emp = makeCommonEmployee('miner', 'Miner');
-        const { brawn, hustle } = computeEmployeeStats(emp);
-        const power = Math.sqrt(brawn) * 0.5 + Math.sqrt(hustle) * 0.25;
+        const power = getEmployeeRolePower(emp, 'miner');
         const expected = (power * MINER_DIRT_RATE) / 60;
         gameStore.setState({ employees: [emp], gold: 9999, bucketFilled: 0 });
         runTicks(1);
@@ -84,8 +85,7 @@ describe('miner fill rate per tick', () => {
 
     it('two miners double the fill rate', () => {
         const emp = makeCommonEmployee('miner', 'M');
-        const { brawn, hustle } = computeEmployeeStats(emp);
-        const power = Math.sqrt(brawn) * 0.5 + Math.sqrt(hustle) * 0.25;
+        const power = getEmployeeRolePower(emp, 'miner');
         const expected = 2 * (power * MINER_DIRT_RATE) / 60;
         gameStore.setState({ employees: [makeCommonEmployee('miner', 'M1'), makeCommonEmployee('miner', 'M2')], gold: 9999, bucketFilled: 0 });
         runTicks(1);
@@ -106,8 +106,7 @@ describe('miner fill rate per tick', () => {
 describe('prospector production per tick', () => {
     it('1 pan produces correct gold with no upgrades', () => {
         const emp = makeCommonEmployee('prospector', 'Prospector');
-        const { dexterity, hustle } = computeEmployeeStats(emp);
-        const prospPower = Math.sqrt(dexterity) * 0.5 + Math.sqrt(hustle) * 0.25;
+        const prospPower = getEmployeeRolePower(emp, 'prospector');
         const panRate = (prospPower * PROSPECTOR_PAN_RATE) / 60;
         const BASE_EXTRACTION = 0.2;
         const goldGained = panRate * BASE_EXTRACTION;
@@ -121,10 +120,8 @@ describe('prospector production per tick', () => {
     it('sluiceWorkers increase gold yield but do not speed up pan consumption', () => {
         const prosp = makeCommonEmployee('prospector', 'Prospector');
         const sluice = makeCommonEmployee('sluiceOperator', 'Sluice');
-        const { dexterity, hustle: pH } = computeEmployeeStats(prosp);
-        const { technical, hustle: sH } = computeEmployeeStats(sluice);
-        const prospPower = Math.sqrt(dexterity) * 0.5 + Math.sqrt(pH) * 0.25;
-        const sluicePower = Math.sqrt(technical) * 0.5 + Math.sqrt(sH) * 0.25;
+        const prospPower = getEmployeeRolePower(prosp, 'prospector');
+        const sluicePower = getEmployeeRolePower(sluice, 'sluiceOperator');
         const panRate = (prospPower * PROSPECTOR_PAN_RATE) / 60;
         const BASE_EXTRACTION = 0.2;
         const extractionRate = Math.min(BASE_EXTRACTION + sluicePower * SLUICE_EXTRACTION_RATE * 1, 0.8);
@@ -233,83 +230,80 @@ describe('sluice drain and miner\'s moss', () => {
 
 });
 
-// ─── driver round-trip gold deposit ───────────────────────────────────────────
+// ─── driver round trip ────────────────────────────────────────────────────────
+// The driver is a crew member whose skill sets the load (v1.32). Bars go to town
+// stock to be sold there; only flakes turn into wallet gold (v1.34).
 
-describe('driver gold deposit', () => {
-    it('driver loads raw flakes and deposits at (1 - FLAKES_HAUL_FEE) on return', () => {
-        const tripDuration = getTravelDurationTicks(1); // 8s * 60 = 480 ticks
-        gameStore.setState({
-            hasDriver: true, vehicleTier: 1, goldAtMine: 10, gold: 0, goldBars: 0,
-            hasFurnace: false,
-            driverTripTicks: 0,
-            driverCarryingFlakes: 0, driverCarryingBars: 0, driverCapUpgrades: 0,
-            employees: [],
-        });
+describe('driver round trip', () => {
+    const tripDuration = getTravelDurationTicks(1);
+    const driver = () => makeCommonEmployee('driver', 'Driver');
+    const capacity = DRIVER_BASE_CAPACITY + getEmployeeRolePower(driver(), 'driver') * DRIVER_CAP_RATE;
+
+    it('delivers raw flakes to the wallet, less the haul fee', () => {
+        gameStore.setState({ vehicleTier: 1, goldAtMine: 10, employees: [driver()] });
         runTicks(tripDuration);
-        // Driver loads 10 flakes from goldAtMine at tick 1, deposits 10*(1-0.15)=8.5 to wallet at tripDuration
         expect(gameStore.getState().gold).toBeCloseTo(10 * (1 - FLAKES_HAUL_FEE), 6);
-        expect(gameStore.getState().driverCarryingFlakes).toBeCloseTo(0, 6);
+        expect(gameStore.getState().driverCarryingFlakes).toBe(0);
     });
 
-    it('driver prioritizes bars over flakes when loading (capacity=10)', () => {
-        const tripDuration = getTravelDurationTicks(1);
+    it('loads bars first, then fills up with flakes', () => {
+        const bars = capacity - 4;
+        gameStore.setState({ vehicleTier: 1, goldAtMine: 8, goldBarsAtMine: bars, employees: [driver()] });
+        runTicks(1);
+        expect(gameStore.getState().driverCarryingBars).toBeCloseTo(bars, 6);
+        expect(gameStore.getState().driverCarryingFlakes).toBeCloseTo(4, 6);
+        expect(gameStore.getState().goldAtMine).toBeCloseTo(4, 6);
+        expect(gameStore.getState().goldBarsAtMine).toBeCloseTo(0, 6);
+    });
+
+    it('delivers bars to town stock in full, not to the wallet', () => {
+        gameStore.setState({ vehicleTier: 1, goldBarsAtMine: 10, employees: [driver()] });
+        runTicks(tripDuration);
+        expect(gameStore.getState().goldBars).toBeCloseTo(10, 6);
+        expect(gameStore.getState().goldBarsAtMine).toBeCloseTo(0, 6);
+        expect(gameStore.getState().gold).toBe(0);
+    });
+
+    it('delivers nothing before the trip is done', () => {
+        gameStore.setState({ vehicleTier: 1, goldAtMine: 10, employees: [driver()] });
+        runTicks(tripDuration - 1);
+        expect(gameStore.getState().gold).toBe(0);
+        expect(gameStore.getState().driverCarryingFlakes).toBeCloseTo(10, 6);
+    });
+
+    it('carries no more than capacity', () => {
+        gameStore.setState({ vehicleTier: 1, goldAtMine: capacity + 15, employees: [driver()] });
+        runTicks(tripDuration - 1);
+        expect(gameStore.getState().goldAtMine).toBeCloseTo(15, 6);
+        expect(gameStore.getState().driverCarryingFlakes).toBeCloseTo(capacity, 6);
+    });
+
+    it('stays idle with nobody assigned', () => {
+        gameStore.setState({ vehicleTier: 1, goldAtMine: 10, employees: [] });
+        runTicks(tripDuration);
+        expect(gameStore.getState().goldAtMine).toBeCloseTo(10, 6);
+    });
+
+    it('keeps the bars when the player reaches town on the same tick', () => {
         gameStore.setState({
-            hasDriver: true, vehicleTier: 1, goldAtMine: 8, gold: 0, goldBars: 6,
-            hasFurnace: true,
-            driverTripTicks: 0,
-            driverCarryingFlakes: 0, driverCarryingBars: 0, driverCapUpgrades: 0,
-            employees: [],
+            vehicleTier: 1, goldBarsAtMine: 5, employees: [driver()],
+            isTraveling: true, travelProgress: 0, travelDestination: 'town',
         });
         runTicks(tripDuration);
-        // capacity=10: 6 bars + 4 flakes loaded; goldAtMine 8-4=4 remaining, bars 6-6=0
-        // deposit: 6*1.0 + 4*(1-0.15) = 6 + 3.4 = 9.4 → gold (wallet) = 0 + 9.4
-        expect(gameStore.getState().goldBars).toBeCloseTo(0, 6);
-        expect(gameStore.getState().gold).toBeCloseTo(6 + 4 * (1 - FLAKES_HAUL_FEE), 6);
-        expect(gameStore.getState().driverCarryingBars).toBeCloseTo(0, 6);
+        expect(gameStore.getState().location).toBe('town');
+        expect(gameStore.getState().goldBars).toBeCloseTo(5, 6);
     });
+});
 
-    it('driver delivers bars at full value (no fee)', () => {
-        const tripDuration = getTravelDurationTicks(1);
+describe('arriving in town with a furnace operator', () => {
+    it('does not both sell the flakes and load them into the furnace', () => {
         gameStore.setState({
-            hasDriver: true, vehicleTier: 1, goldAtMine: 0, gold: 0, goldBars: 10,
-            hasFurnace: true,
-            driverTripTicks: 0,
-            driverCarryingFlakes: 0, driverCarryingBars: 0, driverCapUpgrades: 0,
-            employees: [],
+            vehicleTier: 1, hasFurnace: true, goldAtMine: 10, employees: [makeCommonEmployee('furnaceOperator', 'Smelter')],
+            isTraveling: true, travelProgress: getTravelDurationTicks(1) - 1, travelDestination: 'town',
         });
-        runTicks(tripDuration);
-        // capacity=10: 10 bars loaded; deposit = 10*1.0 = 10; gold (wallet) = 0 + 10 = 10
-        expect(gameStore.getState().gold).toBeCloseTo(10, 6);
-        expect(gameStore.getState().goldBars).toBeCloseTo(0, 6);
-    });
-
-    it('driver does not deposit before trip duration completes', () => {
-        const tripDuration = getTravelDurationTicks(1);
-        gameStore.setState({
-            hasDriver: true, vehicleTier: 1, goldAtMine: 10, gold: 0, goldBars: 0,
-            hasFurnace: false,
-            driverTripTicks: 0,
-            driverCarryingFlakes: 0, driverCarryingBars: 0, driverCapUpgrades: 0,
-            employees: [],
-        });
-        runTicks(tripDuration - 1);
-        // Loaded at tick 1 (goldAtMine→0), deposit hasn't happened yet; wallet stays 0
-        expect(gameStore.getState().gold).toBeCloseTo(0, 6);
-    });
-
-    it('driver only carries up to capacity (base 10 oz)', () => {
-        const tripDuration = getTravelDurationTicks(1);
-        gameStore.setState({
-            hasDriver: true, vehicleTier: 1, goldAtMine: 25, gold: 0, goldBars: 0,
-            hasFurnace: false,
-            driverTripTicks: 0,
-            driverCarryingFlakes: 0, driverCarryingBars: 0, driverCapUpgrades: 0,
-            employees: [],
-        });
-        // After load tick: goldAtMine = 15 (25-10 loaded). Deposit hasn't happened yet.
-        runTicks(tripDuration - 1);
-        expect(gameStore.getState().goldAtMine).toBeCloseTo(15, 6); // 15 oz still at mine
-        expect(gameStore.getState().gold).toBeCloseTo(0, 6); // wallet still empty
+        runTicks(1);
+        const s = gameStore.getState();
+        expect(s.gold + s.furnaceFilled + s.furnaceBars + s.goldBars).toBeCloseTo(10, 6);
     });
 });
 
