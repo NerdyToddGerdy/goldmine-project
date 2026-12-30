@@ -84,7 +84,10 @@ function App() {
         {/* Sticky header */}
         <div className="sticky top-0 z-10 bg-frontier-coal border-b border-frontier-iron/60 shadow-lg">
             <div className="w-full max-w-4xl mx-auto px-4 pt-4 pb-0">
-                <h1 className="font-display text-base text-frontier-nugget tracking-widest uppercase mb-2">⛏ Gold Mine Tycoon</h1>
+                <div className="flex items-baseline justify-between gap-3 mb-2">
+                    <h1 className="font-display text-base text-frontier-nugget tracking-widest uppercase">⛏ Gold Mine Tycoon</h1>
+                    <a href="https://nerdygerdy.net/" className="shrink-0 text-xs text-frontier-aged hover:text-frontier-bone underline underline-offset-2 font-body">More games</a>
+                </div>
 
                 {/* Global Resources */}
                 <ResourceBar />

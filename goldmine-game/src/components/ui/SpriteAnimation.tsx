@@ -45,7 +45,6 @@ export function SpriteAnimation({
                 backgroundSize: `${totalWidth * scale}px ${totalHeight * scale}px`,
                 backgroundPosition: `${-frameIndex * frameWidth * scale}px ${-rowIndex * frameHeight * scale}px`,
                 backgroundRepeat: 'no-repeat',
-                imageRendering: 'pixelated',
                 ...style,
             }}
         />

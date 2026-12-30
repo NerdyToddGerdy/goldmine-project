@@ -544,6 +544,10 @@ export type SaveV42 = Omit<SaveV41, 'version'> & {
 
 export type LatestSave = SaveV42;
 
+/** What the one-off driver and his three Larger Carrier upgrades cost (oz) before v40 made him a crew role. */
+const OLD_DRIVER_COST = 5000;
+const OLD_CARRIER_COSTS = [250, 400, 640];
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function migrateToLatest(raw: unknown, fromVersion: number | undefined): LatestSave {
     // No data? return to clean by default
@@ -1590,10 +1594,13 @@ export function migrateToLatest(raw: unknown, fromVersion: number | undefined): 
     }
 
     if (fromVersion === 39) {
-        // v39 → v40: driver converted to crew role — drop hasDriver and driverCapUpgrades
+        // v39 → v40: driver converted to crew role — drop hasDriver and driverCapUpgrades, refunding what they cost
         const s = raw as Partial<SaveV39>;
-        const { hasDriver: _hd, driverCapUpgrades: _dc, ...rest } = s as any;
-        return migrateToLatest({ ...rest, version: 40 }, 40);
+        const { hasDriver, driverCapUpgrades, ...rest } = s as any;
+        const refund = hasDriver
+            ? OLD_DRIVER_COST + OLD_CARRIER_COSTS.slice(0, driverCapUpgrades ?? 0).reduce((sum, cost) => sum + cost, 0)
+            : 0;
+        return migrateToLatest({ ...rest, version: 40, gold: (s.gold ?? 0) + refund }, 40);
     }
 
     if (fromVersion === 40) {
