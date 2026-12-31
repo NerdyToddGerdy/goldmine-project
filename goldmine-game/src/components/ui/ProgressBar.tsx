@@ -1,3 +1,5 @@
+import { barProps } from '../../utils/a11y';
+
 type ProgressBarColor = 'amber' | 'yellow' | 'green' | 'blue' | 'red' | 'cyan' | 'violet';
 
 const COLOR = {
@@ -64,6 +66,7 @@ export function ProgressBar({
     max,
     color = 'amber',
     label,
+    name,
     showPercent = true,
     isActive = false,
     isFull = false,
@@ -72,6 +75,8 @@ export function ProgressBar({
     max: number;
     color?: ProgressBarColor;
     label?: string;
+    /** What the bar measures, for screen readers. */
+    name?: string;
     showPercent?: boolean;
     isActive?: boolean;
     isFull?: boolean;
@@ -88,9 +93,11 @@ export function ProgressBar({
                     {label}
                 </div>
             )}
-            <div className={`w-full ${c.track} rounded-sm h-5 overflow-hidden border transition-shadow duration-300 ${isFull ? `${c.glow} animate-pulse` : ''}`}>
+            <div
+                {...barProps(name ?? label ?? 'Progress', value, max)}
+                className={`w-full ${c.track} rounded-sm h-5 overflow-hidden border transition-shadow duration-300 ${isFull ? `${c.glow} animate-pulse` : ''}`}>
                 <div
-                    className={`relative h-full ${fillClass} flex items-center justify-center text-frontier-bone text-xs font-bold overflow-hidden`}
+                    className={`relative h-full ${fillClass} flex items-center justify-center progress-pct ${color === 'amber' || color === 'yellow' ? (isFull ? 'text-white' : 'text-frontier-coal') : 'text-white'} text-xs font-bold overflow-hidden`}
                     style={{ width: `${pct}%` }}
                 >
                     {showPercent && pct > 15 && `${pct.toFixed(0)}%`}

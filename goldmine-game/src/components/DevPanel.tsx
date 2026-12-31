@@ -92,6 +92,7 @@ export function DevPanel() {
                             <button
                                 key={s}
                                 onClick={() => gameStore.getState().setTimeScale(s)}
+                                aria-pressed={timeScale === s}
                                 className={`px-3 py-1.5 rounded-sm font-mono text-sm font-bold border-2 transition-all ${
                                     timeScale === s
                                         ? 'bg-frontier-nugget/20 border-frontier-nugget text-frontier-nugget'
@@ -116,6 +117,7 @@ export function DevPanel() {
                             <input
                                 type="number"
                                 value={goldAmount}
+                                aria-label="Gold to add"
                                 onChange={e => setGoldAmount(e.target.value)}
                                 className="frontier-input w-24 text-xs font-mono py-1"
                             />
@@ -132,6 +134,7 @@ export function DevPanel() {
                             <input
                                 type="number"
                                 value={bucketAmount}
+                                aria-label="Bucket amount"
                                 onChange={e => setBucketAmount(e.target.value)}
                                 className="frontier-input w-24 text-xs font-mono py-1"
                             />
@@ -148,6 +151,7 @@ export function DevPanel() {
                             <input
                                 type="number"
                                 value={panAmount}
+                                aria-label="Pan amount"
                                 onChange={e => setPanAmount(e.target.value)}
                                 className="frontier-input w-24 text-xs font-mono py-1"
                             />
@@ -185,6 +189,7 @@ export function DevPanel() {
                                 <button
                                     key={key}
                                     onClick={() => gameStore.setState({ [key]: !active })}
+                                    aria-pressed={active}
                                     className={`px-2 py-1.5 rounded-sm text-xs font-semibold border-2 transition-all text-left font-body ${
                                         active
                                             ? 'bg-frontier-sage/20 border-frontier-sage text-frontier-sage'

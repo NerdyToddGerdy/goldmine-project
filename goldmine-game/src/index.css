@@ -357,3 +357,47 @@ button {
     box-shadow: 0 0 10px 3px rgba(200, 121, 65, 0.75), inset 0 0 6px rgba(253, 230, 138, 0.8);
   }
 }
+
+/* ── Readable text ──
+   The palette's muted colors are too faint for small text on some backgrounds,
+   so each background gets shades that reach 4.5:1. */
+
+/* Dark page background (both themes) */
+.frontier-bg-mine .text-frontier-iron,
+.frontier-bg-town .text-frontier-iron { color: #a8906f; }
+.frontier-bg-mine .text-frontier-sage,
+.frontier-bg-town .text-frontier-sage { color: #86ab78; }
+.frontier-bg-mine .frontier-label,
+.frontier-bg-town .frontier-label { color: var(--fw-aged); }
+.frontier-bg-mine .frontier-tab-inactive,
+.frontier-bg-town .frontier-tab-inactive { color: var(--fw-aged); }
+
+.frontier-bg-mine .text-frontier-dust,
+.frontier-bg-town .text-frontier-dust { color: #ab9170; }
+
+/* Parchment surfaces, light theme: dark ink */
+:root:not(.dark) :is(.frontier-panel, .frontier-card, .surface-parchment) :is(.text-frontier-bone, .text-frontier-aged) { color: var(--fw-coal); }
+:root:not(.dark) :is(.frontier-panel, .frontier-card, .surface-parchment) :is(.text-frontier-dust, .text-frontier-iron, .frontier-label, .frontier-btn-ghost) { color: var(--fw-dirt); }
+:root:not(.dark) :is(.frontier-panel, .frontier-card, .surface-parchment) :is(.text-frontier-ember, .text-frontier-rust, .text-red-400) { color: var(--fw-rust); }
+:root:not(.dark) :is(.frontier-panel, .frontier-card, .surface-parchment) .text-frontier-nugget { color: #6e5200; }
+:root:not(.dark) :is(.frontier-panel, .frontier-card, .surface-parchment) .text-frontier-sage { color: var(--fw-pine); }
+:root:not(.dark) .frontier-badge-uncommon { color: var(--fw-pine); }
+:root:not(.dark) :is(.frontier-badge-rare, .text-blue-400) { color: #1e3a8a; }
+:root:not(.dark) .frontier-badge-epic,
+:root:not(.dark) .surface-parchment .text-purple-400 { color: #581c87; }
+:root:not(.dark) .frontier-badge-legendary { color: #5c4300; }
+:root:not(.dark) .surface-parchment .text-blue-400 { color: #1e3a8a; }
+
+/* Parchment surfaces, dark theme: light ink */
+.dark :is(.frontier-panel, .frontier-card, .surface-parchment) :is(.text-frontier-dust, .text-frontier-iron, .frontier-label) { color: var(--fw-aged); }
+.dark :is(.frontier-panel, .frontier-card, .surface-parchment) :is(.text-frontier-ember, .text-frontier-rust, .text-red-400) { color: #ffc199; }
+.dark .frontier-badge-common { color: var(--fw-bone); background-color: rgba(0, 0, 0, 0.35); }
+.dark :is(.frontier-panel, .frontier-card, .surface-parchment) .text-frontier-nugget { color: #f2cd68; }
+.dark :is(.frontier-panel, .frontier-card, .surface-parchment) .text-frontier-sage { color: #bcd9ae; }
+
+/* ── Keyboard focus ── */
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--fw-coal);
+}

@@ -1,4 +1,5 @@
 import { CHANGELOG } from '../../data/changelog';
+import { useDialog } from '../../hooks/useDialog';
 
 export function WhatsNewModal({ lastSeenVersion, onDismiss }: {
     lastSeenVersion: string;
@@ -9,12 +10,18 @@ export function WhatsNewModal({ lastSeenVersion, onDismiss }: {
 
     if (newEntries.length === 0) return null;
 
+    return <WhatsNewDialog entries={newEntries} onDismiss={onDismiss} />;
+}
+
+function WhatsNewDialog({ entries, onDismiss }: { entries: typeof CHANGELOG; onDismiss: () => void }) {
+    const ref = useDialog<HTMLDivElement>(onDismiss);
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-            <div className="has-texture bg-frontier-parchment dark:bg-frontier-coal rounded-sm shadow-2xl p-6 max-w-md w-full mx-4 space-y-4 max-h-[80vh] flex flex-col border-2 border-frontier-hide dark:border-frontier-iron" style={{ outline: '1px solid var(--fw-aged)', outlineOffset: '2px' }}>
-                <h2 className="font-display text-xl text-frontier-coal dark:text-frontier-bone tracking-wide">📜 What's New</h2>
-                <div className="overflow-y-auto flex-1 space-y-4 pr-1">
-                    {newEntries.map(entry => (
+            <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="whats-new-title" tabIndex={-1} className="surface-parchment has-texture bg-frontier-parchment dark:bg-frontier-coal rounded-sm shadow-2xl p-6 max-w-md w-full mx-4 space-y-4 max-h-[80vh] flex flex-col border-2 border-frontier-hide dark:border-frontier-iron" style={{ outline: '1px solid var(--fw-aged)', outlineOffset: '2px' }}>
+                <h2 id="whats-new-title" className="font-display text-xl text-frontier-coal dark:text-frontier-bone tracking-wide">📜 What's New</h2>
+                <div tabIndex={0} role="region" aria-label="Changes" className="overflow-y-auto flex-1 space-y-4 pr-1">
+                    {entries.map(entry => (
                         <div key={entry.version}>
                             <div className="flex items-baseline gap-2 mb-1">
                                 <span className="font-bold text-frontier-coal dark:text-frontier-bone font-body">{entry.version}</span>

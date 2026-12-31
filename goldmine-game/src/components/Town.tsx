@@ -5,6 +5,7 @@ import { TownMap, type TownPanel } from "./TownMap";
 import { Assayer } from "./Assayer";
 import { Blacksmith } from "./Blacksmith";
 import { UpgradeButton, SpriteAnimation } from "./ui";
+import { barProps } from "../utils/a11y";
 import minerWalkSrc from '../assets/miner-walk.png';
 
 const PANEL_LABELS: Record<TownPanel, string> = {
@@ -64,14 +65,14 @@ export function Town() {
                         </button>
                     </div>
                     <div className="relative h-14">
-                        <div className="absolute inset-0 frontier-progress-track rounded-sm overflow-hidden flex">
+                        <div {...barProps('Trip to the mine', travelProgress, totalTravelTicks, `${secsRemaining} seconds left`)} className="absolute inset-0 frontier-progress-track rounded-sm overflow-hidden flex">
                             <div
                                 className="h-full frontier-progress-fill-amber transition-all duration-100 ml-auto"
                                 style={{ width: `${travelPct}%` }}
                             />
                         </div>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            <span className="text-xs font-bold text-frontier-bone drop-shadow-sm">{secsRemaining}s</span>
+                            <span className="text-xs font-bold text-white drop-shadow-sm">{secsRemaining}s</span>
                         </div>
                         <SpriteAnimation
                             src={minerWalkSrc}
@@ -124,7 +125,7 @@ export function Town() {
                             if (!owned && !traderUnlocked) {
                                 return (
                                     <div key={tierIndex} className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/20 border border-dashed border-frontier-iron/40 opacity-60">
-                                        <span className="text-base">🔒</span>
+                                        <span aria-hidden="true" className="text-base">🔒</span>
                                         <span className="text-xs text-frontier-dust">{tier.name} — requires Trader Level {requiredTraderLevel}</span>
                                     </div>
                                 );
@@ -169,20 +170,20 @@ export function Town() {
                                 <div className="p-3 rounded-sm border border-frontier-hide/40 bg-frontier-parchment/30 dark:bg-frontier-coal/30 space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-semibold text-frontier-bone">⛽ Fuel Supply</span>
-                                        <span className="text-xs text-frontier-dust">{fuelTank.toFixed(1)} / {FUEL_TANK_CAP} gal</span>
+                                        <span className="text-xs text-frontier-bone">{fuelTank.toFixed(1)} / {FUEL_TANK_CAP} gal</span>
                                     </div>
-                                    <div className="h-2 rounded-sm bg-frontier-iron/30 overflow-hidden">
+                                    <div {...barProps('Fuel tank', fuelTank, FUEL_TANK_CAP, `${fuelTank.toFixed(1)} of ${FUEL_TANK_CAP} gallons`, 'meter')} className="h-2 rounded-sm bg-frontier-iron/30 overflow-hidden">
                                         <div className="h-full rounded-sm bg-amber-500 transition-all duration-500" style={{ width: `${Math.min(100, (fuelTank / FUEL_TANK_CAP) * 100)}%` }} />
                                     </div>
                                     {onRun ? (
                                         <div className="space-y-1">
-                                            <p className="text-xs text-frontier-dust">Trader fetching fuel…</p>
-                                            <div className="h-1.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
+                                            <p className="text-xs text-frontier-bone">Trader fetching fuel…</p>
+                                            <div {...barProps('Trader fuel run', tripPct, 100, `${Math.round(tripPct)}%`)} className="h-1.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
                                                 <div className="h-full rounded-sm bg-frontier-nugget transition-all duration-300" style={{ width: `${tripPct}%` }} />
                                             </div>
                                         </div>
                                     ) : tankFull ? (
-                                        <p className="text-xs text-frontier-iron text-center">Tank is full</p>
+                                        <p className="text-xs text-frontier-bone text-center">Tank is full</p>
                                     ) : (
                                         <button
                                             onClick={() => gameStore.getState().sendTraderForFuel()}

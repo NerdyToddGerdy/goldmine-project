@@ -43,8 +43,8 @@ export function MachineCard({
             </div>
 
             <div className="space-y-2">
-                <ProgressBar value={health} max={100} color={health < 30 ? 'red' : 'green'} label="Health" />
-                <ProgressBar value={fuel} max={100} color={fuel < 20 ? 'red' : 'blue'} label="Fuel" />
+                <ProgressBar value={health} max={100} color={health < 30 ? 'red' : 'green'} label="Health" name={`${name} health`} />
+                <ProgressBar value={fuel} max={100} color={fuel < 20 ? 'red' : 'blue'} label="Fuel" name={`${name} fuel`} />
             </div>
 
             <div className="flex gap-2">

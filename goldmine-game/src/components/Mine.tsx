@@ -5,6 +5,7 @@ import minerWalkSrc from '../assets/miner-walk.png';
 import minerDigSrc from '../assets/miner-dig.png';
 import { Roster } from "./HiringHall";
 import { formatNumber } from "../utils/format";
+import { barProps } from "../utils/a11y";
 import { useShallow } from "zustand/react/shallow";
 
 export function Mine() {
@@ -109,13 +110,13 @@ export function Mine() {
                     <span className="font-semibold">Season earnings</span>
                     <span className="font-body">{runGoldMined.toFixed(0)} oz / {seasonGoal.toLocaleString()} oz</span>
                 </div>
-                <div className="relative h-3 rounded-sm overflow-hidden border" style={{ background: 'linear-gradient(to bottom, #0e1a08, #1a2e0f)', borderColor: 'var(--fw-pine)' }}>
+                <div {...barProps('Season earnings', runGoldMined, seasonGoal, `${runGoldMined.toFixed(0)} of ${seasonGoal} oz`)} className="relative h-3 rounded-sm overflow-hidden border" style={{ background: 'linear-gradient(to bottom, #0e1a08, #1a2e0f)', borderColor: 'var(--fw-pine)' }}>
                     <div
                         className={`h-full transition-all duration-300 ${nearEnd ? 'bg-gradient-to-r from-blue-700 to-indigo-800' : 'frontier-progress-fill-sage'}`}
                         style={{ width: `${seasonPct}%` }}
                     />
                     {nearEnd && (
-                        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
+                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
                     )}
                 </div>
             </div>
@@ -137,14 +138,14 @@ export function Mine() {
                                 </button>
                             </div>
                             <div className="relative h-14">
-                                <div className="absolute inset-0 frontier-progress-track rounded-sm overflow-hidden">
+                                <div {...barProps(`Trip to ${settlementName}`, travelProgress, totalTravelTicks, `${secsRemaining} seconds left`)} className="absolute inset-0 frontier-progress-track rounded-sm overflow-hidden">
                                     <div
                                         className="h-full frontier-progress-fill-sage transition-all duration-100"
                                         style={{ width: `${travelPct}%` }}
                                     />
                                 </div>
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                    <span className="text-xs font-bold text-frontier-bone drop-shadow-sm">{secsRemaining}s</span>
+                                    <span className="text-xs font-bold text-white drop-shadow-sm">{secsRemaining}s</span>
                                 </div>
                                 <SpriteAnimation
                                     src={minerWalkSrc}
@@ -189,7 +190,7 @@ export function Mine() {
                                 <span className="text-sm font-semibold text-frontier-bone">⛏️ Rich Patch Found!</span>
                                 <span className="text-sm font-semibold text-frontier-dust">{patchRemaining.toFixed(1)} / {patchCapacity} remaining</span>
                             </div>
-                            <ProgressBar value={patchCapacity - patchRemaining} max={patchCapacity} color="violet" isActive={true} />
+                            <ProgressBar name="Rich patch harvested" value={patchCapacity - patchRemaining} max={patchCapacity} color="violet" isActive={true} />
                             <p className="text-xs text-frontier-dust text-center">Scoop to harvest rich dirt — miners prioritize this patch</p>
                         </div>
                     ) : (
@@ -201,6 +202,7 @@ export function Mine() {
                                 </span>
                             </div>
                             <ProgressBar
+                                name="Metal detector search"
                                 value={detectTarget > 0 ? detectProgress : 0}
                                 max={detectTarget > 0 ? detectTarget : 1}
                                 color="violet"
@@ -261,7 +263,7 @@ export function Mine() {
                                         </span>
                                     )}
                                 </div>
-                                <ProgressBar value={barValue} max={tripDuration} color="amber" isActive={true} />
+                                <ProgressBar name={isOutbound ? 'Driver heading to town' : 'Driver returning'} value={barValue} max={tripDuration} color="amber" isActive={true} />
                             </div>
                         )}
                         {driverPower > 0 && (
@@ -291,7 +293,7 @@ export function Mine() {
                                 {bucketFilled.toFixed(1)} / {effectiveBucketCap}
                             </span>
                         </div>
-                        <ProgressBar value={bucketFilled} max={effectiveBucketCap} color="amber" isActive={countAssigned(employees, 'miner') > 0 && !bucketIsFull} isFull={bucketIsFull} />
+                        <ProgressBar name="Bucket" value={bucketFilled} max={effectiveBucketCap} color="amber" isActive={countAssigned(employees, 'miner') > 0 && !bucketIsFull} isFull={bucketIsFull} />
                         <div className="h-5 mt-1 flex items-center justify-center">
                             {isTraveling
                                 ? <span className="text-xs text-frontier-dust font-semibold">🚗 Locked while traveling</span>
@@ -366,7 +368,7 @@ export function Mine() {
                                     <span>⛽ Fuel Tank</span>
                                     <span className="font-semibold text-frontier-bone">{fuelTank.toFixed(1)} / {FUEL_TANK_CAP} gal</span>
                                 </div>
-                                <div className="h-2.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
+                                <div {...barProps('Fuel tank', fuelTank, FUEL_TANK_CAP, `${fuelTank.toFixed(1)} of ${FUEL_TANK_CAP} gallons`, 'meter')} className="h-2.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
                                     <div className={`h-full rounded-sm transition-all duration-500 ${fuelColor}`} style={{ width: `${fuelPct}%` }} />
                                 </div>
                                 {!fueled && (
@@ -410,7 +412,7 @@ export function Mine() {
                                 </span>
                             </div>
                             <p className="text-xs text-frontier-iron mb-2">Concentrates dirt into paydirt — yields {(SLUICE_CONVERSION_RATIO * PAYDIRT_YIELD_MULTIPLIER).toFixed(2)}× more gold per bucket than raw panning</p>
-                            <ProgressBar value={sluiceBoxFilled} max={effectivePanCap} color="cyan" isActive={sluiceIsDraining} />
+                            <ProgressBar name="Sluice box" value={sluiceBoxFilled} max={effectivePanCap} color="cyan" isActive={sluiceIsDraining} />
                             <div className="h-5 mt-1 flex items-center justify-center">
                                 {sluiceIsDraining
                                     ? <span className="text-xs text-frontier-dust font-semibold">Draining… collecting paydirt in moss</span>
@@ -426,7 +428,7 @@ export function Mine() {
                                     {minersMossFilled.toFixed(1)} / {mossCapacity}
                                 </span>
                             </div>
-                            <ProgressBar value={minersMossFilled} max={mossCapacity} color="amber" isActive={sluiceIsDraining} isFull={mossIsFull} />
+                            <ProgressBar name="Miner's moss" value={minersMossFilled} max={mossCapacity} color="amber" isActive={sluiceIsDraining} isFull={mossIsFull} />
                         </div>
 
                         <button
@@ -459,7 +461,7 @@ export function Mine() {
                                 </span>
                             </div>
                             <p className="text-xs text-frontier-iron mb-2">Extracts gold flakes from dirt — {goldPerPan.toFixed(3)} oz per click at current pan power</p>
-                            <ProgressBar value={panFilled} max={effectivePanCap} color="yellow" isActive={countAssigned(employees, 'prospector') > 0 && !panIsFull} isFull={panIsFull} />
+                            <ProgressBar name="Pan" value={panFilled} max={effectivePanCap} color="yellow" isActive={countAssigned(employees, 'prospector') > 0 && !panIsFull} isFull={panIsFull} />
                             <div className="h-5 mt-1 flex items-center justify-center">
                                 {isTraveling
                                     ? <span className="text-xs text-frontier-dust font-semibold">🚗 Locked while traveling</span>
@@ -479,7 +481,7 @@ export function Mine() {
                             style={{ background: 'linear-gradient(to bottom, var(--fw-nugget), var(--fw-hide))', borderColor: 'var(--fw-hide)' }}
                         >
                             ✨ Pan for Gold (-1,{' '}
-                            <Tooltip content={<>Pan power ×{panPower.toFixed(2)} · base extract {BASE_EXTRACTION.toFixed(3)}{extractionRate > BASE_EXTRACTION ? ` + sluice ${(extractionRate - BASE_EXTRACTION).toFixed(3)}` : ''}</>}>
+                            <Tooltip focusable={false} content={<>Pan power ×{panPower.toFixed(2)} · base extract {BASE_EXTRACTION.toFixed(3)}{extractionRate > BASE_EXTRACTION ? ` + sluice ${(extractionRate - BASE_EXTRACTION).toFixed(3)}` : ''}</>}>
                                 <span className="underline decoration-dotted decoration-frontier-bone/60 cursor-help">+{goldPerPan.toFixed(2)} gold</span>
                             </Tooltip>
                             )
@@ -513,7 +515,7 @@ export function Mine() {
                                 <span className="text-xs text-frontier-ember font-semibold">Smelting</span>
                                 <span className="text-xs text-frontier-ember font-semibold">{furnaceFilled.toFixed(1)} / {FURNACE_CAPACITY} oz</span>
                             </div>
-                            <ProgressBar value={furnaceFilled} max={FURNACE_CAPACITY} color="amber" isActive={furnaceRunning} isFull={furnaceFilled >= FURNACE_CAPACITY} />
+                            <ProgressBar name="Furnace" value={furnaceFilled} max={FURNACE_CAPACITY} color="amber" isActive={furnaceRunning} isFull={furnaceFilled >= FURNACE_CAPACITY} />
                         </div>
 
                         <div className="flex gap-2">
@@ -527,6 +529,7 @@ export function Mine() {
                             <button
                                 onClick={toggleFurnace}
                                 disabled={isTraveling || furnaceFilled <= 0}
+                                aria-label={furnaceRunning ? '⏹ Off: stop the furnace' : '▶ On: start the furnace'}
                                 className={`px-4 py-2 text-sm font-semibold rounded-sm border transition-all disabled:opacity-40 disabled:cursor-not-allowed font-body ${
                                     furnaceRunning
                                         ? 'frontier-btn-danger'
@@ -598,14 +601,14 @@ export function Mine() {
                             <span>Bucket</span>
                             <span>{bucketFilled.toFixed(2)} / {effectiveBucketCap}</span>
                         </div>
-                        <ProgressBar value={bucketFilled} max={effectiveBucketCap} />
+                        <ProgressBar name="Bucket (debug)" value={bucketFilled} max={effectiveBucketCap} />
                     </div>
                     <div>
                         <div className="flex justify-between mb-1 text-frontier-iron">
                             <span>Pan</span>
                             <span>{panFilled.toFixed(2)} / {effectivePanCap}</span>
                         </div>
-                        <ProgressBar value={panFilled} max={effectivePanCap} />
+                        <ProgressBar name="Pan (debug)" value={panFilled} max={effectivePanCap} />
                     </div>
                     {driverPower > 0 && (
                         <div>
@@ -613,7 +616,7 @@ export function Mine() {
                                 <span>Driver Trip</span>
                                 <span>{driverTripTicks} / {getTravelDurationTicks(vehicleTier)}</span>
                             </div>
-                            <ProgressBar value={driverTripTicks} max={getTravelDurationTicks(vehicleTier)} />
+                            <ProgressBar name="Driver trip (debug)" value={driverTripTicks} max={getTravelDurationTicks(vehicleTier)} />
                         </div>
                     )}
                     <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-frontier-iron">
