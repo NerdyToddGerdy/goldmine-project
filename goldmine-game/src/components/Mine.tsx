@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { gameStore, useGameStore, BASE_EXTRACTION, getEffectiveBucketCapacity, getEffectivePanCapacity, VEHICLE_TIERS, getTravelDurationTicks, FURNACE_CAPACITY, SMELT_RATE_BASE, DRIVER_BASE_CAPACITY, DRIVER_CAP_RATE, getAssignedPower, countAssigned, SLUICE_EXTRACTION_RATE, GOLD_BAR_CERTIFIED_BONUS, getSettlementStage, getSeasonGoal, FLAKES_HAUL_FEE, SLUICE_CONVERSION_RATIO, PAYDIRT_YIELD_MULTIPLIER, FUEL_TANK_CAP, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from "../store/gameStore";
+import { gameStore, useGameStore, BASE_EXTRACTION, getEffectiveBucketCapacity, getEffectivePanCapacity, VEHICLE_TIERS, getTravelDurationTicks, FURNACE_CAPACITY, SMELT_RATE_BASE, getCarryCapacity, getDriverCapacity, loadCargo, getAssignedPower, countAssigned, SLUICE_EXTRACTION_RATE, GOLD_BAR_CERTIFIED_BONUS, getSettlementStage, getSeasonGoal, FLAKES_HAUL_FEE, SLUICE_CONVERSION_RATIO, PAYDIRT_YIELD_MULTIPLIER, FUEL_TANK_CAP, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from "../store/gameStore";
 import { ProgressBar, Tooltip, SpriteAnimation } from "./ui";
 import minerWalkSrc from '../assets/miner-walk.png';
 import minerDigSrc from '../assets/miner-dig.png';
@@ -21,7 +21,7 @@ export function Mine() {
         detectProgress, detectTarget, patchActive, patchRemaining, patchCapacity,
         furnaceFilled, furnaceRunning, furnaceBars, goldBarsAtMine, goldBarsCertified,
         driverCarryingFlakes, driverCarryingBars,
-        hasExcavator, hasWashplant, fuelTank,
+        hasExcavator, hasWashplant, fuelTank, cargoUpgrades,
     } = useGameStore(useShallow((s) => ({
         bucketFilled: s.bucketFilled, panFilled: s.panFilled,
         sluiceBoxFilled: s.sluiceBoxFilled, minersMossFilled: s.minersMossFilled,
@@ -42,6 +42,7 @@ export function Mine() {
         furnaceBars: s.furnaceBars, goldBarsAtMine: s.goldBarsAtMine, goldBarsCertified: s.goldBarsCertified,
         driverCarryingFlakes: s.driverCarryingFlakes, driverCarryingBars: s.driverCarryingBars,
         hasExcavator: s.hasExcavator, hasWashplant: s.hasWashplant, fuelTank: s.fuelTank,
+        cargoUpgrades: s.cargoUpgrades,
     })));
 
     const settlementName = getSettlementStage(seasonNumber).name;
@@ -55,6 +56,9 @@ export function Mine() {
     const travelPct = totalTravelTicks > 0 ? Math.min(100, (travelProgress / totalTravelTicks) * 100) : 0;
     const secsRemaining = Math.ceil((totalTravelTicks - travelProgress) / 60);
     const vehicleEmoji = TRAVEL_EMOJIS[vehicleTier as 0|1|2|3];
+    const carryCapacity = getCarryCapacity(vehicleTier, cargoUpgrades);
+    const cargo = loadCargo(carryCapacity, goldBarsCertified, goldBarsAtMine, goldAtMine);
+    const overCapacity = goldBarsCertified + goldBarsAtMine + goldAtMine - cargo.certified - cargo.bars - cargo.flakes;
 
     const [scoopAnimating, setScoopAnimating] = useState(false);
     const scoopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,6 +175,10 @@ export function Mine() {
                             >
                                 🏘️ Travel to {settlementName} ({VEHICLE_TIERS[vehicleTier as 0|1|2|3].travelSecs}s)
                             </button>
+                            <p className="text-xs text-frontier-dust text-center">
+                                Carries up to {carryCapacity} oz a trip
+                                {overCapacity >= 0.05 && ` — ${formatNumber(overCapacity)} oz will wait at the mine`}
+                            </p>
                         </div>
                     )}
                 </div>
@@ -230,7 +238,7 @@ export function Mine() {
             {hasSluiceBox && (() => {
                 const driverPower = getAssignedPower(employees, 'driver');
                 const tripDuration = getTravelDurationTicks(vehicleTier);
-                const capacity = DRIVER_BASE_CAPACITY + driverPower * DRIVER_CAP_RATE;
+                const capacity = getDriverCapacity(driverPower, vehicleTier, cargoUpgrades);
                 const isOutbound = driverTripTicks > 0 && driverTripTicks <= tripDuration;
                 const isReturning = driverTripTicks > tripDuration;
                 const barValue = isOutbound ? driverTripTicks : isReturning ? driverTripTicks - tripDuration : 0;
@@ -239,7 +247,7 @@ export function Mine() {
                         <div>
                             <h3 className="text-sm font-semibold text-frontier-dust">🤠 Transport</h3>
                             <p className="text-xs text-frontier-iron mt-0.5">
-                                Automatically hauls gold to town — capacity grows with driver level
+                                Automatically hauls gold to town — capacity grows with driver level, up to what your vehicle holds
                             </p>
                         </div>
                         {driverPower > 0 && driverTripTicks > 0 && (
@@ -268,7 +276,7 @@ export function Mine() {
                         )}
                         {driverPower > 0 && (
                             <p className="text-xs text-frontier-dust">
-                                Capacity: {capacity.toFixed(1)} oz · Trip: {Math.round(tripDuration / 60)}s
+                                Capacity: {capacity.toFixed(1)} oz{capacity >= carryCapacity && ' (vehicle limit)'} · Trip: {Math.round(tripDuration / 60)}s
                             </p>
                         )}
                         {employees.length > 0 && (

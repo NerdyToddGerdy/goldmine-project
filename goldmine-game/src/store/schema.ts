@@ -3,7 +3,7 @@
 import { CHANGELOG } from '../data/changelog';
 
 export const STORAGE_KEY = "goldmine:save";
-export const SCHEMA_VERSION = 42 as const; // bump when persist shape changes
+export const SCHEMA_VERSION = 43 as const; // bump when persist shape changes
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type Role = 'miner' | 'hauler' | 'prospector' | 'sluiceOperator' | 'driver' | 'furnaceOperator' | 'detectorOperator' | 'certifier' | 'teamster';
@@ -542,7 +542,22 @@ export type SaveV42 = Omit<SaveV41, 'version'> & {
     version: 42;
 };
 
-export type LatestSave = SaveV42;
+// v43: carry capacity — cargoUpgrades raises what one trip can haul
+export type SaveV43 = Omit<SaveV42, 'version'> & {
+    version: 43;
+    cargoUpgrades: number; // 0–3
+};
+
+export type LatestSave = SaveV43;
+
+export const MAX_CARGO_UPGRADES = 3;
+
+/** Saves and imported files are untrusted: keep the cargo level a whole number in range. */
+function clampCargoUpgrades(value: unknown): number {
+    return typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(MAX_CARGO_UPGRADES, Math.max(0, Math.floor(value)))
+        : 0;
+}
 
 /** What the one-off driver and his three Larger Carrier upgrades cost (oz) before v40 made him a crew role. */
 const OLD_DRIVER_COST = 5000;
@@ -552,7 +567,7 @@ const OLD_CARRIER_COSTS = [250, 400, 640];
 export function migrateToLatest(raw: unknown, fromVersion: number | undefined): LatestSave {
     // No data? return to clean by default
     if (!raw || typeof raw != "object") {
-        return defaultSaveV42();
+        return defaultSaveV43();
     }
 
     // v1 -> v6: dirtyGold -> paydirt, add new fields
@@ -1617,8 +1632,13 @@ export function migrateToLatest(raw: unknown, fromVersion: number | undefined): 
         return migrateToLatest({ ...s, version: 42, roleSlots } as any, 42);
     }
 
-    // Already v42, ensure fields exist
-    const s = raw as Partial<SaveV42>;
+    if (fromVersion === 42) {
+        // v42 → v43: cargo upgrades; everything already at the mine stays there
+        return migrateToLatest({ ...(raw as Partial<SaveV42>), version: 43, cargoUpgrades: 0 }, 43);
+    }
+
+    // Already v43, ensure fields exist
+    const s = raw as Partial<SaveV43>;
     const storyNPCs: StoryNPCState = {
         traderArrived: s.storyNPCs?.traderArrived ?? false,
         tavernBuilt: s.storyNPCs?.tavernBuilt ?? false,
@@ -1632,7 +1652,8 @@ export function migrateToLatest(raw: unknown, fromVersion: number | undefined): 
         blacksmith: storyNPCs.blacksmithArrived ? 1 : 0,
     };
     return {
-        version: 42,
+        version: 43,
+        cargoUpgrades: clampCargoUpgrades(s.cargoUpgrades),
         tickCount: s.tickCount ?? 0,
         timeScale: s.timeScale ?? 1,
         location: s.location ?? 'mine',
@@ -1972,6 +1993,10 @@ export function defaultSaveV42(): SaveV42 {
         pendingCommission: null,
         postedJobs: {},
     };
+}
+
+export function defaultSaveV43(): SaveV43 {
+    return { ...defaultSaveV42(), version: 43, cargoUpgrades: 0 };
 }
 
 export function defaultSaveV2(): SaveV2 {
