@@ -1,4 +1,5 @@
 import { formatNumber } from '../../utils/format';
+import { useDialog } from '../../hooks/useDialog';
 import { VEHICLE_TIERS, countAssigned, type Employee } from '../../store/gameStore';
 
 export function PrestigeModal({
@@ -27,6 +28,8 @@ export function PrestigeModal({
     const sluiceOps = countAssigned(employees, 'sluiceOperator');
     const furnaceOps = countAssigned(employees, 'furnaceOperator');
 
+    const ref = useDialog<HTMLDivElement>(onCancel);
+
     const lossList: string[] = [];
     if (gold > 0) lossList.push(`✨ ${formatNumber(gold)} oz gold`);
     if (miners > 0) lossList.push(`👷 ${miners} Miner${miners !== 1 ? 's' : ''}`);
@@ -39,10 +42,10 @@ export function PrestigeModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-            <div className="has-texture bg-frontier-parchment dark:bg-frontier-coal rounded-sm shadow-2xl p-6 max-w-sm w-full mx-4 space-y-5 max-h-[90vh] overflow-y-auto border-2 border-frontier-hide dark:border-frontier-iron" style={{ outline: '1px solid var(--fw-aged)', outlineOffset: '2px' }}>
+            <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="prestige-title" tabIndex={-1} className="surface-parchment has-texture bg-frontier-parchment dark:bg-frontier-coal rounded-sm shadow-2xl p-6 max-w-sm w-full mx-4 space-y-5 max-h-[90vh] overflow-y-auto border-2 border-frontier-hide dark:border-frontier-iron" style={{ outline: '1px solid var(--fw-aged)', outlineOffset: '2px' }}>
                 <div className="text-center space-y-2">
                     <div className="text-5xl">⭐</div>
-                    <h2 className="font-display text-2xl text-frontier-coal dark:text-frontier-bone tracking-wide">
+                    <h2 id="prestige-title" className="font-display text-2xl text-frontier-coal dark:text-frontier-bone tracking-wide">
                         New Creek Run
                     </h2>
                     <p className="text-frontier-dust text-sm">

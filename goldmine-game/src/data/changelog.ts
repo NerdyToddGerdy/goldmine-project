@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.34.4',
+        date: '2026-12-31',
+        title: 'Easier to read and use without a mouse',
+        changes: [
+            'Faint and invisible text is now readable in light and dark mode',
+            'Keyboard users can see what is selected, reach the Mine Site card and tooltips, and move between tabs with the arrow keys',
+            'Screen readers now hear names for buttons and bars, and pop-up notices are read out',
+            'The What’s New window keeps focus until closed, and Escape closes it',
+        ],
+    },
+    {
         version: 'v1.34.3',
         date: '2026-12-30',
         title: 'Driver refund',

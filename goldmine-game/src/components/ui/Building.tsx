@@ -13,7 +13,7 @@ export function Building({ emoji, name, locked, lockHint, onClick, children }: B
     if (locked) {
         return (
             <div className="flex flex-col items-center gap-1 select-none">
-                <div className="relative w-24">
+                <div className="relative w-24" role="img" aria-label={`${name}, locked`}>
                     {/* Facade */}
                     <div
                         className="w-full border-2 border-dashed border-frontier-iron overflow-hidden"
@@ -68,7 +68,8 @@ export function Building({ emoji, name, locked, lockHint, onClick, children }: B
         <div className="flex flex-col items-center gap-1 select-none">
             <button
                 onClick={onClick}
-                className="relative w-24 group transition-all duration-150 active:scale-95 focus:outline-none"
+                className="relative w-24 group transition-all duration-150 active:scale-95"
+                aria-label={children ? `${name}, ${children} assigned` : name}
             >
                 {/* Badge */}
                 {children && (

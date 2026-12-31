@@ -11,6 +11,7 @@ function ChangelogSection() {
         <div className="space-y-3">
             <button
                 onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
                 className="w-full flex items-center justify-between text-sm font-semibold text-frontier-bone text-left"
             >
                 <span className="font-display tracking-wide">📋 Changelog</span>
@@ -196,12 +197,12 @@ export function Settings() {
                         />
                     </div>
                     {importSuccess && (
-                        <div className="text-xs text-frontier-sage text-center font-semibold font-body">
+                        <div role="status" className="text-xs text-frontier-sage text-center font-semibold font-body">
                             ✅ Save imported successfully!
                         </div>
                     )}
                     {importError && (
-                        <div className="text-xs text-frontier-rust text-center font-semibold font-body">
+                        <div role="alert" className="text-xs text-frontier-rust text-center font-semibold font-body">
                             ❌ {importError}
                         </div>
                     )}
@@ -239,6 +240,7 @@ export function Settings() {
                                 value={hardResetInput}
                                 onChange={(e) => setHardResetInput(e.target.value)}
                                 placeholder="Type RESET"
+                                aria-label="Type RESET to confirm a hard reset"
                                 className="frontier-input flex-1 text-xs font-mono"
                             />
                             <button

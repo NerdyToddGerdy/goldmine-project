@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { gameStore, useGameStore, getHireCost, getEmployeeRolePower, getEmployeeLevel, SKILL_BASE, SKILL_PER_LEVEL, EMPLOYEE_LEVEL_CAPS, MERGE_COSTS, RARITY_ORDER, JOB_POSTING_COSTS, DEFAULT_ROLE_SLOTS, ROLE_SLOT_COSTS } from '../store/gameStore';
 import type { Employee, Role } from '../store/schema';
+import { barProps, tabProps, tabPanelProps, onTabListKeyDown } from '../utils/a11y';
 
 const RARITY_STYLES: Record<string, { border: string; badge: string; text: string }> = {
     common:    { border: 'border-frontier-aged',   badge: 'frontier-badge-common',    text: 'text-frontier-dust'    },
@@ -39,7 +40,7 @@ function EmployeeCard({ emp, unlockedRoles, children }: { emp: Employee; unlocke
     const cap = EMPLOYEE_LEVEL_CAPS[emp.rarity];
     const maxPower = SKILL_BASE[emp.rarity] + cap * SKILL_PER_LEVEL;
     return (
-        <div className={`has-texture p-3 rounded-sm border-2 space-y-2 bg-frontier-parchment dark:bg-frontier-dirt ${s.border}`}>
+        <div className={`surface-parchment has-texture p-3 rounded-sm border-2 space-y-2 bg-frontier-parchment dark:bg-frontier-dirt ${s.border}`}>
             <div className="flex items-center justify-between">
                 <span className="font-semibold text-sm text-frontier-coal dark:text-frontier-bone">{emp.name}</span>
                 <span className={`text-xs font-bold capitalize ${s.badge}`}>{emp.rarity}</span>
@@ -50,7 +51,7 @@ function EmployeeCard({ emp, unlockedRoles, children }: { emp: Employee; unlocke
                     return (
                         <div key={role} className="flex items-center gap-2">
                             <span className="w-16 shrink-0 text-frontier-dust">{ROLE_META[role].label}</span>
-                            <div className="flex-1 h-1.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
+                            <div aria-hidden="true" className="flex-1 h-1.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
                                 <div className="h-full rounded-sm bg-frontier-nugget" style={{ width: `${Math.min(100, (power / maxPower) * 100)}%` }} />
                             </div>
                             <span className="w-10 text-right font-semibold text-frontier-bone">×{power.toFixed(1)}</span>
@@ -111,6 +112,7 @@ function DraftPool() {
                                 <div className="flex items-center justify-end pt-1">
                                     <button
                                         onClick={() => gameStore.getState().hireEmployee(emp.id)}
+                                        aria-label={`Hire (${cost} oz) ${emp.name}`}
                                         disabled={!canAfford}
                                         className="frontier-btn-primary text-xs px-3 py-1 disabled:opacity-50 disabled:cursor-not-allowed"
                                         style={{ background: 'linear-gradient(to bottom, var(--fw-sage), var(--fw-pine))', borderColor: 'var(--fw-pine)' }}
@@ -152,6 +154,7 @@ function Bench() {
                             <div className="flex items-center justify-end pt-1">
                                 <button
                                     onClick={() => gameStore.getState().dismissEmployee(emp.id)}
+                                    aria-label={`Dismiss ${emp.name}`}
                                     className="frontier-btn-danger text-xs px-3 py-1"
                                 >
                                     Dismiss
@@ -199,7 +202,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
         const xpForNext = (level + 1) * (level + 1) * 10;
         const xpPct = level >= cap ? 100 : Math.min(100, ((xp - xpForLevel) / (xpForNext - xpForLevel)) * 100);
         return (
-            <div className={`flex items-center gap-2 p-2 rounded-sm border-2 bg-frontier-parchment dark:bg-frontier-dirt ${s.border}`}>
+            <div className={`surface-parchment flex items-center gap-2 p-2 rounded-sm border-2 bg-frontier-parchment dark:bg-frontier-dirt ${s.border}`}>
                 <span className="text-base">{meta.icon}</span>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -208,7 +211,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
                         <span className="text-xs text-frontier-dust">L{level}{level >= cap ? ' ★' : ''}</span>
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                        <div className="flex-1 h-1 rounded-sm bg-frontier-iron/30 overflow-hidden">
+                        <div {...barProps(`${emp.name} ${meta.label} experience`, xpPct, 100, level >= cap ? 'Top level' : `${Math.floor(xpPct)}% to level ${level + 1}`)} className="flex-1 h-1 rounded-sm bg-frontier-iron/30 overflow-hidden">
                             <div
                                 className={`h-full rounded-sm transition-all duration-500 ${level >= cap ? 'bg-frontier-nugget' : 'bg-blue-400'}`}
                                 style={{ width: `${xpPct}%` }}
@@ -219,6 +222,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
                 </div>
                 <button
                     onClick={() => gameStore.getState().unassignEmployee(emp.id)}
+                    aria-label={`Unassign ${emp.name} from ${meta.label}`}
                     className="frontier-btn-ghost text-xs px-2 py-1"
                 >
                     ✕
@@ -235,6 +239,8 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
                 <button
                     onClick={() => setPicking(p => !p)}
                     disabled={bench.length === 0}
+                    aria-expanded={picking}
+                    aria-label={`Assign a ${meta.label}`}
                     className="frontier-btn-ghost text-xs px-2 py-1 border border-frontier-hide/40"
                 >
                     Assign
@@ -246,7 +252,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
                         <button
                             key={b.id}
                             onClick={() => { gameStore.getState().assignEmployee(b.id, role); setPicking(false); }}
-                            className="w-full text-left text-xs px-2 py-1.5 rounded-sm bg-frontier-parchment dark:bg-frontier-coal hover:bg-frontier-aged dark:hover:bg-frontier-dirt border border-frontier-hide/40 text-frontier-coal dark:text-frontier-bone transition-all"
+                            className="surface-parchment w-full text-left text-xs px-2 py-1.5 rounded-sm bg-frontier-parchment dark:bg-frontier-coal hover:bg-frontier-aged dark:hover:bg-frontier-dirt border border-frontier-hide/40 text-frontier-coal dark:text-frontier-bone transition-all"
                         >
                             <span className="font-semibold">{b.name}</span>
                             <span className={`ml-1 capitalize text-xs ${RARITY_STYLES[b.rarity].text}`}>{b.rarity}</span>
@@ -316,6 +322,7 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
                         <button
                             onClick={() => gameStore.getState().postJob(role)}
                             disabled={gold < postingCost}
+                            aria-label={`${postingCost.toLocaleString()} oz: post ${meta.label} job opening`}
                             className="frontier-btn-primary text-xs px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                         >
                             {postingCost.toLocaleString()} oz
@@ -339,6 +346,7 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
                                 <button
                                     onClick={() => gameStore.getState().buyRoleSlot(role)}
                                     disabled={gold < slotCost}
+                                    aria-label={`+slot ${slotCost.toLocaleString()} oz for ${meta.label}`}
                                     className="frontier-btn-ghost text-xs px-1.5 py-0.5"
                                 >
                                     +slot {slotCost.toLocaleString()} oz
@@ -372,6 +380,8 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
             <div>
                 <button
                     onClick={() => setCollapsed(c => !c)}
+                    aria-expanded={!collapsed}
+                    aria-label={`${activeRoles.map(r => ROLE_META[r].label).join(' and ')} Crew — ${totalFilled}/${totalSlots}`}
                     className="w-full flex items-center justify-between text-xs text-frontier-dust hover:text-frontier-bone py-0.5 transition-colors"
                 >
                     <span className="font-semibold">{label} Crew — {totalFilled}/{totalSlots}</span>
@@ -462,7 +472,8 @@ function Forge() {
                                         key={emp.id}
                                         onClick={() => !isDisabled && toggle(emp.id)}
                                         disabled={!!isDisabled}
-                                        className={`w-full flex items-center gap-2 p-2 rounded-sm border-2 text-left transition-all ${
+                                        aria-pressed={isSel}
+                                        className={`surface-parchment w-full flex items-center gap-2 p-2 rounded-sm border-2 text-left transition-all ${
                                             isSel
                                                 ? `${s.border} bg-frontier-parchment dark:bg-frontier-dirt shadow-sm ring-2 ring-offset-1 ring-frontier-nugget`
                                                 : isDisabled
@@ -533,11 +544,12 @@ export function HiringHall() {
         <div className="space-y-4">
             <h3 className="font-display text-base text-frontier-bone tracking-wide">🏗️ Hiring Hall</h3>
 
-            <div className="frontier-tab-bar">
+            <div className="frontier-tab-bar" role="tablist" aria-label="Hiring Hall" onKeyDown={onTabListKeyDown}>
                 {([['draft', '📋 Candidates'], ['bench', '👥 Crew'], ['roster', '📌 Assignments'], ['forge', '⚒️ Forge']] as [HallTab, string][]).map(([id, label]) => (
                     <button
                         key={id}
                         onClick={() => setTab(id)}
+                        {...tabProps('hall', id, tab === id)}
                         className={tab === id ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
                         {label}
@@ -545,7 +557,7 @@ export function HiringHall() {
                 ))}
             </div>
 
-            <div>
+            <div {...tabPanelProps('hall', tab)}>
                 {tab === 'draft'  && <DraftPool />}
                 {tab === 'bench'  && <Bench />}
                 {tab === 'roster' && <Roster />}

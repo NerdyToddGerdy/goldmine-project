@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { gameStore, useGameStore, getCommissionOptions, getSeasonGoal, getSettlementStage, getTraderHeadStart } from '../store/gameStore';
 import type { NPCId } from '../store/schema';
 import { Building } from './ui/Building';
+import { barProps } from '../utils/a11y';
 
 const NPC_META: Record<NPCId, { emoji: string; name: string }> = {
     trader:       { emoji: '🏪', name: 'Trader' },
@@ -51,13 +52,13 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                     <span className="font-semibold">Season earnings</span>
                     <span className="font-body">{runGoldMined.toFixed(0)} oz / {seasonGoal.toLocaleString()} oz</span>
                 </div>
-                <div className="relative h-3 rounded-sm overflow-hidden border" style={{ background: 'linear-gradient(to bottom, #0e1a08, #1a2e0f)', borderColor: 'var(--fw-pine)' }}>
+                <div {...barProps('Season earnings', runGoldMined, seasonGoal, `${runGoldMined.toFixed(0)} of ${seasonGoal} oz`)} className="relative h-3 rounded-sm overflow-hidden border" style={{ background: 'linear-gradient(to bottom, #0e1a08, #1a2e0f)', borderColor: 'var(--fw-pine)' }}>
                     <div
                         className={`h-full transition-all duration-300 ${nearEnd ? 'bg-gradient-to-r from-blue-700 to-indigo-800' : 'frontier-progress-fill-sage'}`}
                         style={{ width: `${seasonPct}%` }}
                     />
                     {nearEnd && (
-                        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
+                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
                     )}
                 </div>
 
@@ -72,11 +73,12 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                 )}
 
                 {seasonGoalMet && showCommission && (
-                    <div className="mt-2 space-y-3 p-3 rounded-sm border-2 border-blue-900/60 bg-blue-950/40">
+                    <div role="group" aria-label="Commission a town improvement" className="mt-2 space-y-3 p-3 rounded-sm border-2 border-blue-900/60 bg-blue-950/40">
                         <div className="flex items-center justify-between">
                             <p className="text-xs font-bold text-blue-200">❄️ Commission a town improvement</p>
                             <button
                                 onClick={() => setShowCommission(false)}
+                                aria-label="Close commission choices"
                                 className="text-xs text-blue-400 hover:text-blue-200"
                             >
                                 ✕
@@ -125,7 +127,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                                         : 0;
                                     return (
                                         <div key={npcId} className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/40 border border-blue-900/40">
-                                            <span className="text-xl">{meta.emoji}</span>
+                                            <span aria-hidden="true" className="text-xl">{meta.emoji}</span>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-frontier-bone">{meta.name}</p>
                                                 <p className="text-xs text-frontier-dust">
@@ -137,6 +139,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                                             </div>
                                             <button
                                                 onClick={() => { setShowCommission(false); gameStore.getState().selectCommission(npcId); }}
+                                                aria-label={`Choose ${meta.name}`}
                                                 className="text-xs px-2 py-1 rounded-sm bg-blue-900 hover:bg-blue-800 text-blue-100 border border-blue-700 font-semibold transition-all whitespace-nowrap font-body"
                                             >
                                                 Choose
@@ -151,17 +154,19 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
             </div>
 
             {/* Mine Site — clickable, triggers travel */}
-            <div
+            <button
+                type="button"
                 onClick={() => gameStore.getState().startTravel('mine')}
-                className="flex items-center gap-3 p-3 rounded-sm border-2 border-frontier-ember/40 bg-frontier-ember/10 hover:bg-frontier-ember/20 hover:border-frontier-ember active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+                disabled={isTraveling}
+                className="w-full text-left flex items-center gap-3 p-3 rounded-sm border-2 border-frontier-ember/40 bg-frontier-ember/10 hover:bg-frontier-ember/20 hover:border-frontier-ember active:scale-[0.99] transition-all cursor-pointer shadow-sm"
             >
-                <span className="text-2xl">⛰️</span>
-                <div className="flex-1">
-                    <p className="font-semibold text-frontier-bone text-sm">Mine Site</p>
-                    <p className="text-xs text-frontier-dust">Head back to work</p>
-                </div>
-                <span className="text-frontier-ember font-bold">›</span>
-            </div>
+                <span aria-hidden="true" className="text-2xl">⛰️</span>
+                <span className="flex-1">
+                    <span className="block font-semibold text-frontier-bone text-sm">Mine Site</span>
+                    <span className="block text-xs text-frontier-dust">Head back to work</span>
+                </span>
+                <span aria-hidden="true" className="text-frontier-ember font-bold">›</span>
+            </button>
 
             {/* Trail + Camp */}
             <div className="flex flex-col items-center gap-0 py-1">

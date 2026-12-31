@@ -10,6 +10,7 @@ import {useGameLoop} from "./hooks/useGameLoop.ts";
 import {gameStore, useGameStore, getSettlementStage} from "./store/gameStore.ts";
 import {CHANGELOG} from "./data/changelog.ts";
 import {useState, useEffect} from "react";
+import {tabProps, tabPanelProps, onTabListKeyDown} from "./utils/a11y.ts";
 
 type Tab = 'mine' | 'town' | 'settings' | 'dev';
 
@@ -93,9 +94,10 @@ function App() {
                 <ResourceBar />
 
                 {/* Tabs */}
-                <div className="mt-3 frontier-tab-bar">
+                <div className="mt-3 frontier-tab-bar" role="tablist" aria-label="Game sections" onKeyDown={onTabListKeyDown}>
                     <button
                         onClick={() => handleTabClick('mine')}
+                        {...tabProps('main', 'mine', activeTab === 'mine')}
                         className={activeTab === 'mine' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
                         ⛏️ Mine
@@ -103,6 +105,7 @@ function App() {
                     {unlockedTown && (
                         <button
                             onClick={() => handleTabClick('town')}
+                        {...tabProps('main', 'town', activeTab === 'town')}
                             className={activeTab === 'town' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                         >
                             {settlement.emoji} {settlement.name}
@@ -110,6 +113,7 @@ function App() {
                     )}
                     <button
                         onClick={() => handleTabClick('settings')}
+                        {...tabProps('main', 'settings', activeTab === 'settings')}
                         className={`${activeTab === 'settings' ? 'frontier-tab-active' : 'frontier-tab-inactive'} ml-auto`}
                     >
                         ⚙️ Settings
@@ -117,6 +121,7 @@ function App() {
                     {devMode && (
                         <button
                             onClick={() => setActiveTab('dev')}
+                            {...tabProps('main', 'dev', activeTab === 'dev')}
                             className={activeTab === 'dev' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                         >
                             🛠️ Dev
@@ -128,7 +133,7 @@ function App() {
 
         {/* Content */}
         <div className="w-full max-w-4xl mx-auto px-4 py-4 space-y-4">
-            <div key={activeTab} className="motion-safe:animate-tab-enter">
+            <div key={activeTab} className="motion-safe:animate-tab-enter" {...tabPanelProps('main', activeTab)}>
                 {activeTab === 'mine' && <Mine />}
                 {activeTab === 'town' && <Town />}
                 {activeTab === 'settings' && <Settings />}

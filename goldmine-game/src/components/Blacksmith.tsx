@@ -1,6 +1,7 @@
 import { gameStore, useGameStore, EQUIPMENT, UPGRADES, getUpgradeCost, SHOVEL_TIER_COSTS, PAN_TIER_COSTS, MAX_TOOL_TIER, BUCKET_UPGRADE_COSTS, PAN_CAP_UPGRADE_COSTS, PAN_SPEED_UPGRADE_COSTS, MAX_GEAR_UPGRADE_LEVEL, BUCKET_CAPACITY, PAN_CAPACITY, getEffectiveMaxToolTier, getEffectiveMaxGearLevel, EXCAVATOR_COST_BARS, WASHPLANT_COST_BARS, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from '../store/gameStore';
 import { UpgradeButton } from './ui';
 import { useState } from 'react';
+import { tabProps, tabPanelProps, onTabListKeyDown } from '../utils/a11y';
 
 type SmithTab = 'gear' | 'equipment';
 
@@ -66,11 +67,12 @@ export function Blacksmith() {
         <div className="space-y-4">
             <h3 className="font-display text-base text-frontier-bone tracking-wide">🔨 Blacksmith</h3>
 
-            <div className="frontier-tab-bar">
+            <div className="frontier-tab-bar" role="tablist" aria-label="Blacksmith" onKeyDown={onTabListKeyDown}>
                 {([['gear', '⛏️ Gear'], ['equipment', '🔧 Equipment']] as [SmithTab, string][]).map(([id, label]) => (
                     <button
                         key={id}
                         onClick={() => setTab(id)}
+                        {...tabProps('smith', id, tab === id)}
                         className={tab === id ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
                         {label}
@@ -78,6 +80,7 @@ export function Blacksmith() {
                 ))}
             </div>
 
+            <div {...tabPanelProps('smith', tab)}>
             {/* Gear tab */}
             {tab === 'gear' && (
                 <div className="space-y-4">
@@ -282,6 +285,7 @@ export function Blacksmith() {
                 </div>
             )}
 
+            </div>
         </div>
     );
 }
