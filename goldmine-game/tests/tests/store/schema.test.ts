@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SCHEMA_VERSION, migrateToLatest, defaultSaveV28, defaultSaveV39 } from "../../../src/store/schema";
+import { SCHEMA_VERSION, migrateToLatest, defaultSaveV28, defaultSaveV43 } from "../../../src/store/schema";
 
 describe("migrateToLatest", () => {
     it("migrates v1 dirtyGold -> paydirt", () => {
@@ -20,7 +20,7 @@ describe("migrateToLatest", () => {
 
     it("handles empty input with defaults", () => {
         const out = migrateToLatest(undefined, undefined);
-        expect(out).toEqual(defaultSaveV39());
+        expect(out).toEqual(defaultSaveV43());
     });
 
     it("passes through v2 shape filling defaults", () => {

@@ -1,4 +1,4 @@
-import { gameStore, useGameStore, VEHICLE_TIERS, getTravelDurationTicks, TRADER_FUEL_COST, FUEL_TANK_CAP } from "../store/gameStore";
+import { gameStore, useGameStore, VEHICLE_TIERS, getTravelDurationTicks, TRADER_FUEL_COST, FUEL_TANK_CAP, getCarryCapacity, CARGO_UPGRADE_COSTS, MAX_CARGO_UPGRADES } from "../store/gameStore";
 import { useState } from "react";
 import { HiringHall } from "./HiringHall";
 import { TownMap, type TownPanel } from "./TownMap";
@@ -28,6 +28,7 @@ export function Town() {
     const gold = useGameStore((s) => s.gold);
     const goldBars = useGameStore((s) => s.goldBars);
     const vehicleTier = useGameStore((s) => s.vehicleTier);
+    const cargoUpgrades = useGameStore((s) => s.cargoUpgrades);
     const traderLevel = useGameStore((s) => s.npcLevels.trader);
     const npcLevels = useGameStore((s) => s.npcLevels);
     const isTraveling = useGameStore((s) => s.isTraveling);
@@ -114,7 +115,7 @@ export function Town() {
                 {openPanel === 'shop' && (
                     <div className={`space-y-3${isTraveling ? ' pointer-events-none opacity-50' : ''}`}>
                         <div className="p-3 bg-frontier-nugget/10 rounded-sm border border-frontier-nugget/30 text-sm text-frontier-bone">
-                            Current: <span className="font-semibold">{VEHICLE_TIERS[vehicleTier as 0|1|2|3].name}</span> — {VEHICLE_TIERS[vehicleTier as 0|1|2|3].travelSecs}s travel time
+                            Current: <span className="font-semibold">{VEHICLE_TIERS[vehicleTier as 0|1|2|3].name}</span> — {VEHICLE_TIERS[vehicleTier as 0|1|2|3].travelSecs}s travel time, carries {getCarryCapacity(vehicleTier, cargoUpgrades)} oz a trip
                         </div>
                         {(VEHICLE_TIERS.slice(1) as readonly { name: string; travelSecs: number; cost: number }[]).map((tier, i) => {
                             const tierIndex = i + 1;
@@ -134,7 +135,7 @@ export function Town() {
                                 <UpgradeButton
                                     key={tierIndex}
                                     name={tier.name}
-                                    description={`Reduces travel time to ${tier.travelSecs}s`}
+                                    description={`Reduces travel time to ${tier.travelSecs}s, carries ${getCarryCapacity(tierIndex, cargoUpgrades)} oz a trip`}
                                     cost={tier.cost}
                                     locked={owned}
                                     canAfford={isNext && gold >= tier.cost && traderUnlocked}
@@ -144,6 +145,19 @@ export function Town() {
                                 />
                             );
                         })}
+                        <UpgradeButton
+                            name="Cargo Packs"
+                            description={cargoUpgrades < MAX_CARGO_UPGRADES
+                                ? `Carry ${getCarryCapacity(vehicleTier, cargoUpgrades)} → ${getCarryCapacity(vehicleTier, cargoUpgrades + 1)} oz a trip, for you and the driver`
+                                : `Carrying ${getCarryCapacity(vehicleTier, cargoUpgrades)} oz a trip (maxed)`}
+                            cost={cargoUpgrades < MAX_CARGO_UPGRADES ? CARGO_UPGRADE_COSTS[cargoUpgrades as 0|1|2] : 0}
+                            currentLevel={cargoUpgrades}
+                            maxLevel={MAX_CARGO_UPGRADES}
+                            canAfford={cargoUpgrades < MAX_CARGO_UPGRADES && gold >= CARGO_UPGRADE_COSTS[cargoUpgrades as 0|1|2]}
+                            playerMoney={gold}
+                            onBuy={() => gameStore.getState().buyCargoUpgrade()}
+                            icon="🎒"
+                        />
                         {/* Sell Bars — visible when player has bars in town */}
                         {goldBars > 0 && (
                             <div className="p-3 rounded-sm border border-frontier-nugget/40 bg-frontier-nugget/5 space-y-2">

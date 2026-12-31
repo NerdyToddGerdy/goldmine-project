@@ -14,7 +14,7 @@
 import { createStore } from 'zustand/vanilla'
 import { useStore } from 'zustand'
 import { devtools, persist, createJSONStorage } from "zustand/middleware";
-import {defaultSaveV39, type LatestSave, migrateToLatest, SCHEMA_VERSION, STORAGE_KEY} from "./schema"
+import {defaultSaveV43, type LatestSave, MAX_CARGO_UPGRADES, migrateToLatest, SCHEMA_VERSION, STORAGE_KEY} from "./schema"
 import type { Employee, Role, Rarity, RoleSlots, StoryNPCState, NPCId } from './schema';
 export { makeCommonEmployee } from './schema';
 export type { Employee, Role, NPCId } from './schema';
@@ -170,6 +170,7 @@ export type GameState = {
 
     // Travel mechanic (persisted)
     vehicleTier: number  // 0=on foot, 1=mule cart, 2=steam wagon, 3=motor truck
+    cargoUpgrades: number // 0–3, raises carry capacity
 
     // Travel state (transient, not persisted)
     isTraveling: boolean
@@ -252,6 +253,7 @@ export type GameState = {
     startTravel: (destination: 'mine' | 'town') => void // begins timed travel
     cancelTravel: () => void // aborts travel, player stays at current location
     buyVehicle: (tier: number) => boolean
+    buyCargoUpgrade: () => boolean
     loadFurnace: () => void  // transfer gold flakes → furnaceFilled (up to FURNACE_CAPACITY)
     toggleFurnace: () => void // toggle furnaceRunning switch
     collectBars: () => void  // move furnaceBars → goldBarsAtMine
@@ -335,6 +337,34 @@ export const VEHICLE_TIERS = [
 
 export function getTravelDurationTicks(vehicleTier: number): number {
     return (VEHICLE_TIERS[vehicleTier as 0|1|2|3]?.travelSecs ?? 60) * 60;
+}
+
+// Carry capacity: oz of gold one trip can haul, by vehicle tier, raised by cargo upgrades.
+// The driver uses the same vehicle, so he is held to the same limit.
+export const VEHICLE_CARRY_CAPACITY = [100, 250, 750, 2000] as const;
+export const CARGO_MULTIPLIERS = [1, 1.5, 2, 3] as const;
+export const CARGO_UPGRADE_COSTS = [100, 400, 1500] as const;
+export { MAX_CARGO_UPGRADES };
+
+export function getCarryCapacity(vehicleTier: number, cargoUpgrades: number): number {
+    const base = VEHICLE_CARRY_CAPACITY[vehicleTier as 0|1|2|3] ?? VEHICLE_CARRY_CAPACITY[0];
+    return base * (CARGO_MULTIPLIERS[cargoUpgrades as 0|1|2|3] ?? 1);
+}
+
+/** What goes on one trip: certified bars first (worth most), then bars, then flakes. The rest stays at the mine. */
+export function loadCargo(capacity: number, certified: number, bars: number, flakes: number) {
+    let room = Math.max(0, capacity);
+    const take = (available: number) => {
+        const amount = Math.min(Math.max(0, available), room);
+        room -= amount;
+        return amount;
+    };
+    return { certified: take(certified), bars: take(bars), flakes: take(flakes) };
+}
+
+/** What the driver hauls per trip: as much as his skill allows, up to what the vehicle holds. */
+export function getDriverCapacity(driverPower: number, vehicleTier: number, cargoUpgrades: number): number {
+    return Math.min(DRIVER_BASE_CAPACITY + driverPower * DRIVER_CAP_RATE, getCarryCapacity(vehicleTier, cargoUpgrades));
 }
 
 // Constants
@@ -570,6 +600,7 @@ export const gameStore = createStore<GameState>()(
 
             // Travel mechanic
             vehicleTier: 0,
+            cargoUpgrades: 0,
             isTraveling: false,
             travelProgress: 0,
             travelDestination: 'mine' as const,
@@ -605,7 +636,7 @@ export const gameStore = createStore<GameState>()(
             traderFuelTripTicks: 0,
 
             // Changelog tracking
-            lastSeenChangelogVersion: defaultSaveV39().lastSeenChangelogVersion,
+            lastSeenChangelogVersion: defaultSaveV43().lastSeenChangelogVersion,
 
             // Lifetime stats
             totalGoldExtracted: 0,
@@ -655,6 +686,7 @@ export const gameStore = createStore<GameState>()(
                     unlockedTown: false,
                     runGoldMined: 0,
                     vehicleTier: 0,
+                    cargoUpgrades: 0,
                     isTraveling: false,
                     travelProgress: 0,
                     travelDestination: 'mine' as const,
@@ -727,6 +759,7 @@ export const gameStore = createStore<GameState>()(
                     panCapUpgrades: 0,
                     panSpeedUpgrades: 0,
                     vehicleTier: 0,
+                    cargoUpgrades: 0,
                     isTraveling: false,
                     travelProgress: 0,
                     travelDestination: 'mine' as const,
@@ -754,7 +787,7 @@ export const gameStore = createStore<GameState>()(
                     driverCarryingFlakes: 0,
                     driverCarryingBars: 0,
                     goldBarsCertified: 0,
-                    lastSeenChangelogVersion: defaultSaveV39().lastSeenChangelogVersion,
+                    lastSeenChangelogVersion: defaultSaveV43().lastSeenChangelogVersion,
                     totalGoldExtracted: 0,
                     _accumulator: 0,
                     devMode: false,
@@ -804,6 +837,7 @@ export const gameStore = createStore<GameState>()(
                     panCapUpgrades: s.panCapUpgrades,
                     panSpeedUpgrades: s.panSpeedUpgrades,
                     vehicleTier: s.vehicleTier,
+                    cargoUpgrades: s.cargoUpgrades,
                     timePlayed: s.timePlayed,
                     darkMode: s.darkMode,
                     lastSeenChangelogVersion: s.lastSeenChangelogVersion,
@@ -885,6 +919,10 @@ export const gameStore = createStore<GameState>()(
                     panCapUpgrades: migrated.panCapUpgrades,
                     panSpeedUpgrades: migrated.panSpeedUpgrades,
                     vehicleTier: migrated.vehicleTier,
+                    cargoUpgrades: migrated.cargoUpgrades,
+                    // A trip under way belongs to the old game
+                    isTraveling: false,
+                    travelProgress: 0,
                     timePlayed: migrated.timePlayed,
                     darkMode: migrated.darkMode,
                     lastSeenChangelogVersion: migrated.lastSeenChangelogVersion,
@@ -1087,6 +1125,17 @@ export const gameStore = createStore<GameState>()(
                 if (s.gold < tierData.cost) return false;
                 set({ gold: s.gold - tierData.cost, vehicleTier: tier });
                 get().addToast(`🚗 ${tierData.name} purchased! Travel: ${tierData.travelSecs}s`, 'success');
+                return true;
+            },
+
+            buyCargoUpgrade: () => {
+                const s = get();
+                if (s.cargoUpgrades >= MAX_CARGO_UPGRADES) return false;
+                const cost = CARGO_UPGRADE_COSTS[s.cargoUpgrades as 0|1|2];
+                if (s.gold < cost) return false;
+                const cargoUpgrades = s.cargoUpgrades + 1;
+                set({ gold: s.gold - cost, cargoUpgrades });
+                get().addToast(`🎒 Cargo space upgraded! Each trip carries ${getCarryCapacity(s.vehicleTier, cargoUpgrades)} oz`, 'success');
                 return true;
             },
 
@@ -1447,6 +1496,7 @@ export const gameStore = createStore<GameState>()(
                     panCapUpgrades: 0,
                     panSpeedUpgrades: 0,
                     vehicleTier: 0,
+                    cargoUpgrades: 0,
                     isTraveling: false,
                     travelProgress: 0,
                     travelDestination: 'mine' as const,
@@ -1485,6 +1535,7 @@ export const gameStore = createStore<GameState>()(
                 let townJustUnlocked = false;
                 let panningJustUnlocked = false;
                 let deliveredOnArrival = 0;
+                let leftAtMine = 0;
                 const devEvents: string[] = [];
                 const npcArrivals: string[] = [];
                 const levelUps: string[] = [];
@@ -1670,7 +1721,6 @@ export const gameStore = createStore<GameState>()(
                     let newIsTraveling = s.isTraveling;
                     let newTravelProgress = s.travelProgress;
                     let newLocation = s.location;
-                    let travelDeliveredGold = 0; // gold (flakes + certified) delivered on arriving at town
                     let arrivedAtTown = false;
 
                     if (s.isTraveling) {
@@ -1683,12 +1733,6 @@ export const gameStore = createStore<GameState>()(
                             if (newLocation === 'town') {
                                 arrivedAtTown = true;
                                 if (!s.unlockedTown) townJustUnlocked = true;
-                                // Flakes and certified bars auto-sell to gold wallet on arrival
-                                // Raw bars move to goldBars (at town) — handled in state update below
-                                const flakesDelivered = s.goldAtMine + goldGained;
-                                const certifiedDelivered = s.goldBarsCertified * GOLD_BAR_CERTIFIED_BONUS;
-                                travelDeliveredGold = flakesDelivered + certifiedDelivered;
-                                deliveredOnArrival = travelDeliveredGold;
                             }
                         }
                     }
@@ -1705,7 +1749,7 @@ export const gameStore = createStore<GameState>()(
                     const driverPower = getAssignedPower(s.employees, 'driver');
                     if (driverPower > 0) {
                         const tripDuration = getTravelDurationTicks(s.vehicleTier);
-                        const capacity = DRIVER_BASE_CAPACITY + driverPower * DRIVER_CAP_RATE;
+                        const capacity = getDriverCapacity(driverPower, s.vehicleTier, s.cargoUpgrades);
 
                         if (newDriverTripTicks === 0 && !arrivedAtTown) {
                             // Driver is idle — prioritize bars from mine, fill remaining with flakes
@@ -1722,7 +1766,8 @@ export const gameStore = createStore<GameState>()(
                             }
                         } else {
                             newDriverTripTicks++;
-                            if (newDriverTripTicks === tripDuration) {
+                            // ">=" so that buying a faster vehicle mid-trip cannot skip the arrival
+                            if (newDriverTripTicks >= tripDuration && (newDriverCarryingBars > 0 || newDriverCarryingFlakes > 0)) {
                                 // Arrived at town — bars go to goldBars (full value); flakes lose haul fee
                                 driverDepositedBars = newDriverCarryingBars;
                                 driverDepositedGold = newDriverCarryingFlakes * (1 - FLAKES_HAUL_FEE);
@@ -1789,6 +1834,19 @@ export const gameStore = createStore<GameState>()(
                             newGoldBarsCertified += newGoldBarsAtMine;
                             newGoldBarsAtMine = 0;
                         }
+                    }
+
+                    // Player arrives at town with one load; anything over capacity stays at the mine.
+                    // Flakes and certified bars sell on arrival; raw bars move to goldBars (at town).
+                    const flakesAtMine = Math.max(0, s.goldAtMine + goldGained - driverLoadedFlakes - autoFurnaceLoad);
+                    const barsAtMine = Math.max(0, newGoldBarsAtMine);
+                    const cargo = arrivedAtTown
+                        ? loadCargo(getCarryCapacity(s.vehicleTier, s.cargoUpgrades), newGoldBarsCertified, barsAtMine, flakesAtMine)
+                        : { certified: 0, bars: 0, flakes: 0 };
+                    const travelDeliveredGold = cargo.flakes + cargo.certified * GOLD_BAR_CERTIFIED_BONUS;
+                    if (arrivedAtTown) {
+                        deliveredOnArrival = travelDeliveredGold;
+                        leftAtMine = (flakesAtMine - cargo.flakes) + (barsAtMine - cargo.bars) + (newGoldBarsCertified - cargo.certified);
                     }
 
                     // ── NPC Arrival Triggers (#115) ───────────────────────────────────────
@@ -1863,22 +1921,14 @@ export const gameStore = createStore<GameState>()(
                         dirt: s.dirt,
                         paydirt: s.paydirt,
                         // goldAtMine: earned but undelivered — grows with goldGained, shrinks when driver or player takes it
-                        goldAtMine: arrivedAtTown
-                            ? 0  // player arrived at town — all mine flakes cleared
-                            : Math.max(0, s.goldAtMine + goldGained - driverLoadedFlakes - autoFurnaceLoad),
+                        goldAtMine: flakesAtMine - cargo.flakes,
                         // gold: spendable wallet — grows only on delivery (travel or driver)
-                        gold: arrivedAtTown
-                            ? s.gold + travelDeliveredGold + driverDepositedGold - certFeeCharged - teamsterFuelCost
-                            : s.gold + driverDepositedGold - certFeeCharged - teamsterFuelCost,
-                        // goldBarsAtMine: bars at mine (furnace output) — cleared when player travels or driver hauls
-                        goldBarsAtMine: arrivedAtTown
-                            ? 0  // bars move to goldBars (at town) on arrival
-                            : Math.max(0, newGoldBarsAtMine),
+                        gold: s.gold + travelDeliveredGold + driverDepositedGold - certFeeCharged - teamsterFuelCost,
+                        // goldBarsAtMine: bars at mine (furnace output) — hauled by the player or the driver
+                        goldBarsAtMine: barsAtMine - cargo.bars,
                         // goldBars: bars at town — accumulate on delivery, sold manually
-                        goldBars: newGoldBars + driverDepositedBars + (arrivedAtTown ? newGoldBarsAtMine : 0),
-                        goldBarsCertified: arrivedAtTown
-                            ? 0  // cleared on town arrival (converted to gold via travelDeliveredGold)
-                            : newGoldBarsCertified,
+                        goldBars: newGoldBars + driverDepositedBars + cargo.bars,
+                        goldBarsCertified: newGoldBarsCertified - cargo.certified,
                         furnaceFilled: newFurnaceFilled,
                         furnaceRunning: newFurnaceRunning,
                         furnaceBars: newFurnaceBars,
@@ -1908,6 +1958,9 @@ export const gameStore = createStore<GameState>()(
                 }
                 if (deliveredOnArrival > 0) {
                     get().addToast(`💰 Sold ${deliveredOnArrival.toFixed(1)} oz to the Trader!`, 'success');
+                }
+                if (leftAtMine >= 0.05) {
+                    get().addToast(`🎒 Full load — ${leftAtMine.toFixed(1)} oz is still at the mine`, 'info');
                 }
                 for (const msg of npcArrivals) {
                     get().addToast(msg, 'success');
@@ -1960,6 +2013,7 @@ export const gameStore = createStore<GameState>()(
             panCapUpgrades: state.panCapUpgrades,
             panSpeedUpgrades: state.panSpeedUpgrades,
             vehicleTier: state.vehicleTier,
+            cargoUpgrades: state.cargoUpgrades,
             timePlayed: state.timePlayed,
             darkMode: state.darkMode,
             lastSeenChangelogVersion: state.lastSeenChangelogVersion,
@@ -1991,7 +2045,7 @@ export const gameStore = createStore<GameState>()(
                 return migrateToLatest(persisted, fromVersion ?? undefined);
             } catch (e) {
                 console.warn("Migration failed; using default save.", e);
-                return defaultSaveV39();
+                return defaultSaveV43();
             }
         },
         onRehydrateStorage: ()=> (state) => {

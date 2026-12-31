@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.35',
+        date: '2026-12-31',
+        title: 'Cargo limits',
+        changes: [
+            'A trip now carries a limited amount of gold: 100 oz on foot, 250 by Mule Cart, 750 by Steam Wagon, 2,000 by Motor Truck. Anything over stays at the mine for the next trip',
+            'New at the Trading Post: Cargo Packs, three upgrades that carry up to 3× as much',
+            'The driver is held to the same limit as your vehicle',
+            'Fixed: buying a faster vehicle while the driver was on the road could lose his load',
+            'Fixed: bars certified at the moment you reached town vanished',
+        ],
+    },
+    {
         version: 'v1.34.4',
         date: '2026-12-31',
         title: 'Easier to read and use without a mouse',
