@@ -1,5 +1,7 @@
 import { useGameStore } from '../store/gameStore';
 import { gameStore } from '../store/gameStore';
+import { Icon } from './ui';
+import { stripLeadingEmoji } from '../utils/format';
 
 const TYPE_STYLES = {
     success: 'frontier-toast-success',
@@ -9,11 +11,11 @@ const TYPE_STYLES = {
 };
 
 const TYPE_ICONS = {
-    success: '✅',
-    info: 'ℹ️',
-    warning: '⚠️',
-    error: '❌',
-};
+    success: 'check',
+    info: 'info',
+    warning: 'warning',
+    error: 'cross',
+} as const;
 
 export function ToastContainer() {
     const toasts = useGameStore((s) => s.toasts);
@@ -26,12 +28,12 @@ export function ToastContainer() {
                     key={toast.id}
                     className={`flex items-start gap-3 px-4 py-3 rounded-sm border text-frontier-bone shadow-lg pointer-events-auto animate-slide-in font-body ${TYPE_STYLES[toast.type]}`}
                 >
-                    <span aria-hidden="true" className="text-lg flex-shrink-0">{TYPE_ICONS[toast.type]}</span>
-                    <span className="flex-1 text-sm font-medium">{toast.message}</span>
+                    <span aria-hidden="true" className="text-lg flex-shrink-0"><Icon name={TYPE_ICONS[toast.type]} /></span>
+                    <span className="flex-1 text-sm font-medium">{stripLeadingEmoji(toast.message)}</span>
                     <button
                         onClick={() => gameStore.getState().dismissToast(toast.id)}
                         className="flex-shrink-0 text-frontier-bone/70 hover:text-frontier-bone transition-colors text-lg leading-none"
-                        aria-label={`Dismiss: ${toast.message}`}
+                        aria-label={`Dismiss: ${stripLeadingEmoji(toast.message)}`}
                     >
                         ×
                     </button>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { gameStore, useGameStore, getHireCost, getEmployeeRolePower, getEmployeeLevel, SKILL_BASE, SKILL_PER_LEVEL, EMPLOYEE_LEVEL_CAPS, MERGE_COSTS, RARITY_ORDER, JOB_POSTING_COSTS, DEFAULT_ROLE_SLOTS, ROLE_SLOT_COSTS } from '../store/gameStore';
 import type { Employee, Role } from '../store/schema';
+import { Icon, type IconName } from './ui';
 import { barProps, tabProps, tabPanelProps, onTabListKeyDown } from '../utils/a11y';
 
 const RARITY_STYLES: Record<string, { border: string; badge: string; text: string }> = {
@@ -11,16 +12,16 @@ const RARITY_STYLES: Record<string, { border: string; badge: string; text: strin
     legendary: { border: 'border-frontier-nugget', badge: 'frontier-badge-legendary', text: 'text-frontier-nugget'  },
 };
 
-const ROLE_META: Record<Role, { label: string; icon: string; equipment?: string }> = {
-    miner:            { label: 'Miner',             icon: '⛏️' },
-    hauler:           { label: 'Hauler',             icon: '🛒' },
-    prospector:       { label: 'Prospector',         icon: '🔭' },
-    sluiceOperator:   { label: 'Sluice Operator',    icon: '🚿', equipment: 'Sluice Box'        },
-    driver:           { label: 'Driver',              icon: '🤠', equipment: 'Sluice Box'        },
-    furnaceOperator:  { label: 'Furnace Operator',   icon: '⚗️', equipment: 'Furnace'           },
-    detectorOperator: { label: 'Detector Operator',  icon: '🔍', equipment: 'Metal Detector'    },
-    certifier:        { label: 'Certifier',          icon: '⚖️', equipment: 'Assayer Level 2'   },
-    teamster:         { label: 'Teamster',            icon: '⛽', equipment: 'Excavator/Washplant' },
+const ROLE_META: Record<Role, { label: string; icon: IconName; equipment?: string }> = {
+    miner:            { label: 'Miner',             icon: 'pick' },
+    hauler:           { label: 'Hauler',             icon: 'cart' },
+    prospector:       { label: 'Prospector',         icon: 'spyglass' },
+    sluiceOperator:   { label: 'Sluice Operator',    icon: 'drop', equipment: 'Sluice Box'        },
+    driver:           { label: 'Driver',              icon: 'hat', equipment: 'Sluice Box'        },
+    furnaceOperator:  { label: 'Furnace Operator',   icon: 'flame', equipment: 'Furnace'           },
+    detectorOperator: { label: 'Detector Operator',  icon: 'search', equipment: 'Metal Detector'    },
+    certifier:        { label: 'Certifier',          icon: 'scales', equipment: 'Assayer Level 2'   },
+    teamster:         { label: 'Teamster',            icon: 'fuel', equipment: 'Excavator/Washplant' },
 };
 
 const ROLE_ORDER: Role[] = ['miner', 'hauler', 'prospector', 'sluiceOperator', 'driver', 'furnaceOperator', 'detectorOperator', 'certifier', 'teamster'];
@@ -183,7 +184,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
     if (isLocked) {
         return (
             <div className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/20 border border-dashed border-frontier-iron/40 opacity-60">
-                <span className="text-base">{meta.icon}</span>
+                <span className="text-base"><Icon name={meta.icon} /></span>
                 <div className="flex-1 min-w-0">
                     <span className="text-xs font-semibold text-frontier-dust">{meta.label}</span>
                     {equipmentReq && <span className="text-xs text-frontier-iron ml-1">— requires {equipmentReq}</span>}
@@ -203,7 +204,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
         const xpPct = level >= cap ? 100 : Math.min(100, ((xp - xpForLevel) / (xpForNext - xpForLevel)) * 100);
         return (
             <div className={`surface-parchment flex items-center gap-2 p-2 rounded-sm border-2 bg-frontier-parchment dark:bg-frontier-dirt ${s.border}`}>
-                <span className="text-base">{meta.icon}</span>
+                <span className="text-base"><Icon name={meta.icon} /></span>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                         <span className="text-xs font-semibold text-frontier-coal dark:text-frontier-bone truncate">{emp.name}</span>
@@ -234,7 +235,7 @@ function RoleSlotRow({ role, emp, bench, isLocked, equipmentReq }: {
     return (
         <div className="space-y-1">
             <div className="flex items-center gap-2 p-2 rounded-sm border border-dashed border-frontier-iron/50 bg-frontier-coal/20">
-                <span className="text-base opacity-40">{meta.icon}</span>
+                <span className="text-base opacity-40"><Icon name={meta.icon} /></span>
                 <span className="text-xs text-frontier-dust flex-1">Empty slot</span>
                 <button
                     onClick={() => setPicking(p => !p)}
@@ -313,10 +314,10 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
         if (needsPosting) {
             return (
                 <div key={role} className="space-y-1.5">
-                    <span className="text-xs font-semibold text-frontier-dust">{meta.icon} {meta.label}</span>
+                    <span className="text-xs font-semibold text-frontier-dust"><Icon name={meta.icon} /> {meta.label}</span>
                     <div className="flex items-center gap-2 p-2 rounded-sm border border-dashed border-frontier-ember/40 bg-frontier-ember/5">
                         <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-frontier-bone">📋 Post Job Opening</p>
+                            <p className="text-xs font-semibold text-frontier-bone"><Icon name="scroll" /> Post Job Opening</p>
                             <p className="text-xs text-frontier-dust">Enables crew assignment for this role</p>
                         </div>
                         <button
@@ -338,7 +339,7 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
         return (
             <div key={role} className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-frontier-dust">{meta.icon} {meta.label}</span>
+                    <span className="text-xs font-semibold text-frontier-dust"><Icon name={meta.icon} /> {meta.label}</span>
                     {!locked && (
                         <div className="flex items-center gap-2">
                             <span className="text-xs text-frontier-iron">{filled}/{slotCount} slots</span>
@@ -375,7 +376,7 @@ export function Roster({ roles }: { roles?: Role[] } = {}) {
     if (roles) {
         const totalFilled = activeRoles.reduce((n, r) => n + employees.filter(e => e.assignedRole === r).length, 0);
         const totalSlots  = activeRoles.reduce((n, r) => n + (roleSlots[r] ?? 0), 0);
-        const label = activeRoles.map(r => ROLE_META[r].icon).join(' ');
+        const label = activeRoles.map(r => <Icon key={r} name={ROLE_META[r].icon} className="mr-1" />);
         return (
             <div>
                 <button
