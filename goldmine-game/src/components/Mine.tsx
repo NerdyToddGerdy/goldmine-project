@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
 import { gameStore, useGameStore, BASE_EXTRACTION, getEffectiveBucketCapacity, getEffectivePanCapacity, VEHICLE_TIERS, getTravelDurationTicks, FURNACE_CAPACITY, SMELT_RATE_BASE, DRIVER_BASE_CAPACITY, DRIVER_CAP_RATE, getAssignedPower, countAssigned, SLUICE_EXTRACTION_RATE, GOLD_BAR_CERTIFIED_BONUS, getSettlementStage, getSeasonGoal, FLAKES_HAUL_FEE, SLUICE_CONVERSION_RATIO, PAYDIRT_YIELD_MULTIPLIER, FUEL_TANK_CAP, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from "../store/gameStore";
-import { ProgressBar, Tooltip, SpriteAnimation, Icon } from "./ui";
+import { ProgressBar, Tooltip, SpriteAnimation } from "./ui";
 import minerWalkSrc from '../assets/miner-walk.png';
 import { Roster } from "./HiringHall";
 import { MineScene } from "./MineScene";
+import { Icon } from "./ui/Icon";
 import { formatNumber } from "../utils/format";
 import { barProps } from "../utils/a11y";
 import { useShallow } from "zustand/react/shallow";
