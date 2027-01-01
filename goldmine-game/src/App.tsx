@@ -132,14 +132,14 @@ function App() {
         </div>
 
         {/* Content */}
-        <div className="w-full max-w-4xl mx-auto px-4 py-4 space-y-4">
+        <main className="w-full max-w-4xl mx-auto px-4 py-4 space-y-4">
             <div key={activeTab} className="motion-safe:animate-tab-enter" {...tabPanelProps('main', activeTab)}>
                 {activeTab === 'mine' && <Mine />}
                 {activeTab === 'town' && <Town />}
                 {activeTab === 'settings' && <Settings />}
                 {activeTab === 'dev' && <DevPanel />}
             </div>
-        </div>
+        </main>
     </div>
     );
 }
