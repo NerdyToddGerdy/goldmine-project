@@ -1,3 +1,4 @@
+import { IconText } from './ui';
 import { useState, useEffect } from 'react';
 import { gameStore, useGameStore, getHireCost, getEmployeeRolePower, getEmployeeLevel, SKILL_BASE, SKILL_PER_LEVEL, EMPLOYEE_LEVEL_CAPS, MERGE_COSTS, RARITY_ORDER, JOB_POSTING_COSTS, DEFAULT_ROLE_SLOTS, ROLE_SLOT_COSTS } from '../store/gameStore';
 import type { Employee, Role } from '../store/schema';
@@ -525,7 +526,7 @@ function Forge() {
                             ? `Select ${3 - sel.length} more`
                             : !canAfford
                                 ? `Need ${forgeCost} oz (have ${gold.toFixed(0)})`
-                                : `⚒️ Forge for ${forgeCost} oz`
+                                : <IconText text={`⚒️ Forge for ${forgeCost} oz`} />
                         }
                     </button>
                 </div>
@@ -543,7 +544,7 @@ export function HiringHall() {
 
     return (
         <div className="space-y-4">
-            <h3 className="font-display text-base text-frontier-bone tracking-wide">🏗️ Hiring Hall</h3>
+            <h3 className="font-display text-base text-frontier-bone tracking-wide"><Icon name="hat" /> Hiring Hall</h3>
 
             <div className="frontier-tab-bar" role="tablist" aria-label="Hiring Hall" onKeyDown={onTabListKeyDown}>
                 {([['draft', '📋 Candidates'], ['bench', '👥 Crew'], ['roster', '📌 Assignments'], ['forge', '⚒️ Forge']] as [HallTab, string][]).map(([id, label]) => (
@@ -553,7 +554,7 @@ export function HiringHall() {
                         {...tabProps('hall', id, tab === id)}
                         className={tab === id ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
-                        {label}
+                        <IconText text={label} />
                     </button>
                 ))}
             </div>

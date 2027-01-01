@@ -1,3 +1,4 @@
+import { Icon } from './ui';
 import { gameStore, useGameStore, CERT_FEE, GOLD_BAR_CERTIFIED_BONUS } from '../store/gameStore';
 
 export function Assayer() {
@@ -12,7 +13,7 @@ export function Assayer() {
     if (!hasFurnace) {
         return (
             <div className="frontier-panel text-center space-y-1">
-                <div className="text-2xl">⚖️</div>
+                <div className="text-2xl"><Icon name="scales" /></div>
                 <p className="text-sm font-semibold text-frontier-bone">Assayer Office</p>
                 <p className="text-xs text-frontier-dust">Requires a Furnace to produce certifiable gold bars.</p>
             </div>
@@ -24,7 +25,7 @@ export function Assayer() {
 
     return (
         <div className="space-y-4">
-            <h3 className="font-display text-base text-frontier-bone tracking-wide">⚖️ Assayer Office</h3>
+            <h3 className="font-display text-base text-frontier-bone tracking-wide"><Icon name="scales" /> Assayer Office</h3>
             <p className="text-xs text-frontier-dust">
                 Certified bars yield <span className="font-semibold text-frontier-nugget">+{certifiedBonus}% gold</span> when collected.
                 Pay {CERT_FEE} oz to certify all bars at the mine.
@@ -69,7 +70,7 @@ export function Assayer() {
             {/* Certifier slot */}
             {assayerLevel >= 2 ? (
                 <div className="p-3 rounded-sm border border-frontier-nugget/30 bg-frontier-nugget/5 space-y-1">
-                    <p className="text-xs font-semibold text-frontier-bone">⚖️ Certifier Slot</p>
+                    <p className="text-xs font-semibold text-frontier-bone"><Icon name="scales" /> Certifier Slot</p>
                     <p className="text-xs text-frontier-dust">
                         {hasCertifier
                             ? 'Certifier is active — bars will be auto-certified periodically.'
@@ -78,7 +79,7 @@ export function Assayer() {
                 </div>
             ) : (
                 <div className="p-3 rounded-sm border border-dashed border-frontier-iron/40 bg-frontier-coal/20">
-                    <p className="text-xs text-frontier-dust text-center">🔒 Certifier slot unlocks at Assayer Level 2</p>
+                    <p className="text-xs text-frontier-dust text-center"><Icon name="lock" /> Certifier slot unlocks at Assayer Level 2</p>
                 </div>
             )}
         </div>

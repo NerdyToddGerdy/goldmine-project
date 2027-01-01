@@ -1,3 +1,5 @@
+import { IconText } from './ui';
+import { Icon } from './ui';
 import { gameStore, useGameStore, VEHICLE_TIERS, getTravelDurationTicks, TRADER_FUEL_COST, FUEL_TANK_CAP } from "../store/gameStore";
 import { useState } from "react";
 import { HiringHall } from "./HiringHall";
@@ -48,14 +50,14 @@ export function Town() {
 
     return (
         <div className="space-y-6">
-            <h2 className="font-display text-base text-frontier-bone">🏘️ Town</h2>
+            <h2 className="font-display text-base text-frontier-bone"><Icon name="town" /> Town</h2>
 
             {/* Travel progress bar — shown while traveling to mine */}
             {isTraveling && travelDestination === 'mine' && (
                 <div className="frontier-panel p-3 space-y-2">
                     <div className="flex items-center justify-between">
                         <span className="font-semibold text-frontier-bone text-sm">
-                            {vehicleEmoji} To Mine… ({tierData.name})
+                            <IconText text={vehicleEmoji} /> To Mine… ({tierData.name})
                         </span>
                         <button
                             onClick={() => gameStore.getState().cancelTravel()}
@@ -99,7 +101,7 @@ export function Town() {
                     >
                         ← Town
                     </button>
-                    <span className="font-semibold text-frontier-bone text-sm">{PANEL_LABELS[openPanel]}</span>
+                    <span className="font-semibold text-frontier-bone text-sm"><IconText text={PANEL_LABELS[openPanel]} /></span>
                     <span className="text-xs text-frontier-dust bg-frontier-iron/20 px-2 py-0.5 rounded-sm">Lv {npcLevels[PANEL_NPC[openPanel]]}</span>
                 </div>
             )}
@@ -125,7 +127,7 @@ export function Town() {
                             if (!owned && !traderUnlocked) {
                                 return (
                                     <div key={tierIndex} className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/20 border border-dashed border-frontier-iron/40 opacity-60">
-                                        <span aria-hidden="true" className="text-base">🔒</span>
+                                        <span aria-hidden="true" className="text-base"><Icon name="lock" /></span>
                                         <span className="text-xs text-frontier-dust">{tier.name} — requires Trader Level {requiredTraderLevel}</span>
                                     </div>
                                 );
@@ -148,7 +150,7 @@ export function Town() {
                         {goldBars > 0 && (
                             <div className="p-3 rounded-sm border border-frontier-nugget/40 bg-frontier-nugget/5 space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-frontier-bone">🧱 Gold Bars</span>
+                                    <span className="text-sm font-semibold text-frontier-bone"><Icon name="bars" /> Gold Bars</span>
                                     <span className="text-sm font-bold text-frontier-nugget">{goldBars.toFixed(2)} oz</span>
                                 </div>
                                 <button
@@ -169,7 +171,7 @@ export function Town() {
                             return (
                                 <div className="p-3 rounded-sm border border-frontier-hide/40 bg-frontier-parchment/30 dark:bg-frontier-coal/30 space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm font-semibold text-frontier-bone">⛽ Fuel Supply</span>
+                                        <span className="text-sm font-semibold text-frontier-bone"><Icon name="fuel" /> Fuel Supply</span>
                                         <span className="text-xs text-frontier-bone">{fuelTank.toFixed(1)} / {FUEL_TANK_CAP} gal</span>
                                     </div>
                                     <div {...barProps('Fuel tank', fuelTank, FUEL_TANK_CAP, `${fuelTank.toFixed(1)} of ${FUEL_TANK_CAP} gallons`, 'meter')} className="h-2 rounded-sm bg-frontier-iron/30 overflow-hidden">

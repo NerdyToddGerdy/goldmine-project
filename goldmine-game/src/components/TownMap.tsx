@@ -1,3 +1,4 @@
+import { Icon, IconText } from './ui';
 import { useState } from 'react';
 import { gameStore, useGameStore, getCommissionOptions, getSeasonGoal, getSettlementStage, getTraderHeadStart } from '../store/gameStore';
 import type { NPCId } from '../store/schema';
@@ -58,7 +59,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                         style={{ width: `${seasonPct}%` }}
                     />
                     {nearEnd && (
-                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
+                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none"><Icon name="snowflake" /></span>
                     )}
                 </div>
 
@@ -68,14 +69,14 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                         onClick={() => setShowCommission(true)}
                         className="w-full mt-1 py-1.5 text-xs font-semibold rounded-sm bg-blue-900 hover:bg-blue-800 text-blue-100 border border-blue-700 transition-all font-body"
                     >
-                        ❄️ Prepare for Winter
+                        <Icon name="snowflake" /> Prepare for Winter
                     </button>
                 )}
 
                 {seasonGoalMet && showCommission && (
                     <div role="group" aria-label="Commission a town improvement" className="mt-2 space-y-3 p-3 rounded-sm border-2 border-blue-900/60 bg-blue-950/40">
                         <div className="flex items-center justify-between">
-                            <p className="text-xs font-bold text-blue-200">❄️ Commission a town improvement</p>
+                            <p className="text-xs font-bold text-blue-200"><Icon name="snowflake" /> Commission a town improvement</p>
                             <button
                                 onClick={() => setShowCommission(false)}
                                 aria-label="Close commission choices"
@@ -94,7 +95,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                             if (currentStart > 0) {
                                 return (
                                     <p className="text-xs text-frontier-nugget font-semibold text-center">
-                                        🥇 Next season starts with {currentStart} oz (Trader L{traderLevel})
+                                        <Icon name="bars" /> Next season starts with {currentStart} oz (Trader L{traderLevel})
                                     </p>
                                 );
                             } else if (nextStart > 0) {
@@ -127,7 +128,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                                         : 0;
                                     return (
                                         <div key={npcId} className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/40 border border-blue-900/40">
-                                            <span aria-hidden="true" className="text-xl">{meta.emoji}</span>
+                                            <span aria-hidden="true" className="text-xl"><IconText text={meta.emoji} /></span>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-frontier-bone">{meta.name}</p>
                                                 <p className="text-xs text-frontier-dust">
@@ -160,7 +161,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                 disabled={isTraveling}
                 className="w-full text-left flex items-center gap-3 p-3 rounded-sm border-2 border-frontier-ember/40 bg-frontier-ember/10 hover:bg-frontier-ember/20 hover:border-frontier-ember active:scale-[0.99] transition-all cursor-pointer shadow-sm"
             >
-                <span aria-hidden="true" className="text-2xl">⛰️</span>
+                <span aria-hidden="true" className="text-2xl text-frontier-aged"><Icon name="mountain" /></span>
                 <span className="flex-1">
                     <span className="block font-semibold text-frontier-bone text-sm">Mine Site</span>
                     <span className="block text-xs text-frontier-dust">Head back to work</span>
@@ -172,7 +173,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
             <div className="flex flex-col items-center gap-0 py-1">
                 <div className="w-0.5 h-4 bg-frontier-hide/40" />
                 <div className="px-4 py-2 rounded-sm border border-frontier-hide/40 bg-frontier-parchment/20 dark:bg-frontier-coal/40 text-sm text-frontier-aged font-semibold">
-                    {settlement.emoji} Your {settlement.name}
+                    <IconText text={settlement.emoji} /> Your {settlement.name}
                 </div>
                 <div className="w-0.5 h-4 bg-frontier-hide/40" />
                 <div className="w-full h-px bg-frontier-hide/40" />

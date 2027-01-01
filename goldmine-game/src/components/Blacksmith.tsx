@@ -1,3 +1,4 @@
+import { Icon, IconText } from './ui';
 import { gameStore, useGameStore, EQUIPMENT, UPGRADES, getUpgradeCost, SHOVEL_TIER_COSTS, PAN_TIER_COSTS, MAX_TOOL_TIER, BUCKET_UPGRADE_COSTS, PAN_CAP_UPGRADE_COSTS, PAN_SPEED_UPGRADE_COSTS, MAX_GEAR_UPGRADE_LEVEL, BUCKET_CAPACITY, PAN_CAPACITY, getEffectiveMaxToolTier, getEffectiveMaxGearLevel, EXCAVATOR_COST_BARS, WASHPLANT_COST_BARS, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from '../store/gameStore';
 import { UpgradeButton } from './ui';
 import { useState } from 'react';
@@ -65,7 +66,7 @@ export function Blacksmith() {
 
     return (
         <div className="space-y-4">
-            <h3 className="font-display text-base text-frontier-bone tracking-wide">🔨 Blacksmith</h3>
+            <h3 className="font-display text-base text-frontier-bone tracking-wide"><Icon name="hammer" /> Blacksmith</h3>
 
             <div className="frontier-tab-bar" role="tablist" aria-label="Blacksmith" onKeyDown={onTabListKeyDown}>
                 {([['gear', '⛏️ Gear'], ['equipment', '🔧 Equipment']] as [SmithTab, string][]).map(([id, label]) => (
@@ -75,7 +76,7 @@ export function Blacksmith() {
                         {...tabProps('smith', id, tab === id)}
                         className={tab === id ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
-                        {label}
+                        <IconText text={label} />
                     </button>
                 ))}
             </div>
@@ -85,13 +86,13 @@ export function Blacksmith() {
             {tab === 'gear' && (
                 <div className="space-y-4">
                     <div>
-                        <h4 className="frontier-label mb-2 px-1">⛏️ Tools</h4>
+                        <h4 className="frontier-label mb-2 px-1"><Icon name="pick" /> Tools</h4>
                         <div className="space-y-2">
                             <UpgradeButton
                                 name="Shovel Upgrade"
                                 description={
                                     shovelTier >= effectiveMaxToolTier && effectiveMaxToolTier < MAX_TOOL_TIER
-                                        ? `⬆️ Level up Blacksmith to unlock Tier ${effectiveMaxToolTier + 1}`
+                                        ? `Level up Blacksmith to unlock Tier ${effectiveMaxToolTier + 1}`
                                         : shovelTier < MAX_TOOL_TIER
                                             ? `Scoop power: ${scoopPower} → ${scoopPower + 1} dirt/click`
                                             : 'Maximum shovel tier reached'
@@ -108,7 +109,7 @@ export function Blacksmith() {
                                 name="Pan Upgrade"
                                 description={
                                     panTier >= effectiveMaxToolTier && effectiveMaxToolTier < MAX_TOOL_TIER
-                                        ? `⬆️ Level up Blacksmith to unlock Tier ${effectiveMaxToolTier + 1}`
+                                        ? `Level up Blacksmith to unlock Tier ${effectiveMaxToolTier + 1}`
                                         : panTier < MAX_TOOL_TIER
                                             ? `Pan power: ${panPower} → ${panPower + 1} gold/pan`
                                             : 'Maximum pan tier reached'
@@ -125,13 +126,13 @@ export function Blacksmith() {
                     </div>
 
                     <div>
-                        <h4 className="frontier-label mb-2 px-1">📦 Capacity & Speed</h4>
+                        <h4 className="frontier-label mb-2 px-1"><Icon name="crate" /> Capacity & Speed</h4>
                         <div className="space-y-2">
                             <UpgradeButton
                                 name="Larger Bucket"
                                 description={
                                     bucketUpgrades >= effectiveMaxGearLevel && effectiveMaxGearLevel < MAX_GEAR_UPGRADE_LEVEL
-                                        ? `⬆️ Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
+                                        ? `Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
                                         : bucketUpgrades < MAX_GEAR_UPGRADE_LEVEL
                                             ? `Bucket: ${BUCKET_CAPACITY + 5 * bucketUpgrades} → ${BUCKET_CAPACITY + 5 * (bucketUpgrades + 1)}`
                                             : `Bucket: ${BUCKET_CAPACITY + 5 * bucketUpgrades} (maxed)`
@@ -148,7 +149,7 @@ export function Blacksmith() {
                                 name="Larger Pan"
                                 description={
                                     panCapUpgrades >= effectiveMaxGearLevel && effectiveMaxGearLevel < MAX_GEAR_UPGRADE_LEVEL
-                                        ? `⬆️ Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
+                                        ? `Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
                                         : panCapUpgrades < MAX_GEAR_UPGRADE_LEVEL
                                             ? `Pan capacity: ${PAN_CAPACITY + 10 * panCapUpgrades} → ${PAN_CAPACITY + 10 * (panCapUpgrades + 1)}`
                                             : `Pan capacity: ${PAN_CAPACITY + 10 * panCapUpgrades} (maxed)`
@@ -165,7 +166,7 @@ export function Blacksmith() {
                                 name="Faster Panning"
                                 description={
                                     panSpeedUpgrades >= effectiveMaxGearLevel && effectiveMaxGearLevel < MAX_GEAR_UPGRADE_LEVEL
-                                        ? `⬆️ Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
+                                        ? `Level up Blacksmith to unlock Level ${effectiveMaxGearLevel + 1}`
                                         : panSpeedUpgrades < MAX_GEAR_UPGRADE_LEVEL
                                             ? `Pan consumes: ${1 + 0.5 * panSpeedUpgrades}/click → ${1 + 0.5 * (panSpeedUpgrades + 1)}/click`
                                             : `Pan consumes: ${1 + 0.5 * panSpeedUpgrades}/click (maxed)`
@@ -183,7 +184,7 @@ export function Blacksmith() {
 
                     {(hasSluiceBox || hasFurnace) && (
                         <div>
-                            <h4 className="frontier-label mb-2 px-1">⚙️ Machinery Upgrades</h4>
+                            <h4 className="frontier-label mb-2 px-1"><Icon name="gear" /> Machinery Upgrades</h4>
                             <div className="space-y-2">
                                 {hasSluiceBox && blacksmithLevel >= 2 && (
                                     <UpgradeButton
@@ -243,7 +244,7 @@ export function Blacksmith() {
                     {blacksmithLevel >= 3 && !hasMetalDetector && (
                         <UpgradeButton
                             name="Metal Detector"
-                            description="Unlocks 🔍 Detect action — high-gold patches for richer scoops. Unlocks Detector Operators."
+                            description="Unlocks the Detect action — high-gold patches for richer scoops. Unlocks Detector Operators."
                             cost={EQUIPMENT.metalDetector.cost}
                             canAfford={gold >= EQUIPMENT.metalDetector.cost}
                             playerMoney={gold}
