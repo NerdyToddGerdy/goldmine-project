@@ -22,3 +22,8 @@ export function formatRate(n: number): string {
     const prefix = n > 0 ? '+' : '';
     return `${prefix}${formatNumber(n)}/sec`;
 }
+
+/** Some game messages open with an emoji; toasts draw their own icon, so it is left off. */
+export function stripLeadingEmoji(text: string): string {
+    return text.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+/u, '');
+}

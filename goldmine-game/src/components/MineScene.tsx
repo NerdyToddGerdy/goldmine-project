@@ -261,9 +261,9 @@ export function MineScene({ digging }: { digging: boolean }) {
                 {/* Road: signpost and vehicle */}
                 {f.signpost && (
                     <g transform="translate(0 30)" stroke={INK} strokeWidth="1.500">
-                        <path d="M389 214v-28" stroke={DARK_WOOD} strokeWidth="5" />
-                        <path d="M372 180h28l9 7-9 7h-28z" fill={CANVAS} />
-                        <text x="374" y="191" fontFamily="Rye, serif" fontSize="10" fill={INK} stroke="none">TOWN</text>
+                        <path d="M378 214v-28" stroke={DARK_WOOD} strokeWidth="5" />
+                        <path d="M359 180h31l8 7-8 7h-31z" fill={CANVAS} />
+                        <text x="362" y="191" textLength="28" lengthAdjust="spacingAndGlyphs" fontFamily="Rye, serif" fontSize="10" fill={INK} stroke="none">TOWN</text>
                     </g>
                 )}
                 {f.vehicle === 1 && (
