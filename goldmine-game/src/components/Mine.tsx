@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
 import { gameStore, useGameStore, BASE_EXTRACTION, getEffectiveBucketCapacity, getEffectivePanCapacity, VEHICLE_TIERS, getTravelDurationTicks, FURNACE_CAPACITY, SMELT_RATE_BASE, DRIVER_BASE_CAPACITY, DRIVER_CAP_RATE, getAssignedPower, countAssigned, SLUICE_EXTRACTION_RATE, GOLD_BAR_CERTIFIED_BONUS, getSettlementStage, getSeasonGoal, FLAKES_HAUL_FEE, SLUICE_CONVERSION_RATIO, PAYDIRT_YIELD_MULTIPLIER, FUEL_TANK_CAP, EXCAVATOR_MINE_MULT, WASHPLANT_SLUICE_MULT } from "../store/gameStore";
-import { ProgressBar, Tooltip, SpriteAnimation } from "./ui";
+import { ProgressBar, Tooltip, SpriteAnimation, Icon } from "./ui";
 import minerWalkSrc from '../assets/miner-walk.png';
-import minerDigSrc from '../assets/miner-dig.png';
 import { Roster } from "./HiringHall";
+import { MineScene } from "./MineScene";
 import { formatNumber } from "../utils/format";
 import { barProps } from "../utils/a11y";
 import { useShallow } from "zustand/react/shallow";
@@ -50,7 +50,7 @@ export function Mine() {
     const nearEnd = seasonPct >= 70;
     const effectiveBucketCap = getEffectiveBucketCapacity(bucketUpgrades);
     const effectivePanCap = getEffectivePanCapacity(panCapUpgrades);
-    const TRAVEL_EMOJIS = { 0: '🚶', 1: '🐴', 2: '🚂', 3: '🚛' } as const;
+    const TRAVEL_EMOJIS = { 0: 'walk', 1: 'cart', 2: 'wagon', 3: 'truck' } as const;
     const totalTravelTicks = getTravelDurationTicks(vehicleTier);
     const travelPct = totalTravelTicks > 0 ? Math.min(100, (travelProgress / totalTravelTicks) * 100) : 0;
     const secsRemaining = Math.ceil((totalTravelTicks - travelProgress) / 60);
@@ -97,12 +97,12 @@ export function Mine() {
         else if (gold > 0.5 && !unlockedTown) pulseTarget = 'travel';
     }
     const pulse = (t: PulseTarget) =>
-        pulseTarget === t ? ' ring-2 ring-frontier-nugget ring-offset-1 ring-offset-frontier-coal/50 motion-safe:animate-pulse' : '';
+        pulseTarget === t ? ' frontier-beckon' : '';
 
 
     return (
         <div className="space-y-6">
-            <h2 className="font-display text-base text-frontier-bone">⛏️ The Mine</h2>
+            <h2 className="font-display text-base text-frontier-bone"><Icon name="pick" /> The Mine</h2>
 
             {/* Season progress */}
             <div className="space-y-1">
@@ -116,7 +116,7 @@ export function Mine() {
                         style={{ width: `${seasonPct}%` }}
                     />
                     {nearEnd && (
-                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none">❄️</span>
+                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-white"><Icon name="snowflake" /></span>
                     )}
                 </div>
             </div>
@@ -128,7 +128,7 @@ export function Mine() {
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
                                 <span className="font-semibold text-frontier-bone text-sm">
-                                    {vehicleEmoji} To {settlementName}… ({VEHICLE_TIERS[vehicleTier as 0|1|2|3].name})
+                                    <Icon name={vehicleEmoji} /> To {settlementName}… ({VEHICLE_TIERS[vehicleTier as 0|1|2|3].name})
                                 </span>
                                 <button
                                     onClick={() => gameStore.getState().cancelTravel()}
@@ -169,7 +169,7 @@ export function Mine() {
                                 className={`w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed${pulse('travel')}`}
                                 style={{ background: 'linear-gradient(to bottom, var(--fw-sage), var(--fw-pine))', borderColor: 'var(--fw-pine)' }}
                             >
-                                🏘️ Travel to {settlementName} ({VEHICLE_TIERS[vehicleTier as 0|1|2|3].travelSecs}s)
+                                <Icon name="town" /> Travel to {settlementName} ({VEHICLE_TIERS[vehicleTier as 0|1|2|3].travelSecs}s)
                             </button>
                         </div>
                     )}
@@ -180,14 +180,14 @@ export function Mine() {
             {hasMetalDetector && (
                 <div className="frontier-panel space-y-3">
                     <div>
-                        <h3 className="text-sm font-semibold text-frontier-dust">🔍 Metal Detector</h3>
+                        <h3 className="text-sm font-semibold text-frontier-dust"><Icon name="search" /> Metal Detector</h3>
                         <p className="text-xs text-frontier-iron mt-0.5">Locates rich dirt patches — rich dirt yields more gold per unit than regular dirt</p>
                     </div>
 
                     {patchActive ? (
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-sm font-semibold text-frontier-bone">⛏️ Rich Patch Found!</span>
+                                <span className="text-sm font-semibold text-frontier-bone"><Icon name="pick" /> Rich Patch Found!</span>
                                 <span className="text-sm font-semibold text-frontier-dust">{patchRemaining.toFixed(1)} / {patchCapacity} remaining</span>
                             </div>
                             <ProgressBar name="Rich patch harvested" value={patchCapacity - patchRemaining} max={patchCapacity} color="violet" isActive={true} />
@@ -212,9 +212,9 @@ export function Mine() {
                                 onClick={detectPatch}
                                 disabled={isTraveling}
                                 className="w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-                                style={{ background: 'linear-gradient(to bottom, var(--fw-dust), var(--fw-iron))', borderColor: 'var(--fw-iron)' }}
+                                style={{ background: 'linear-gradient(to bottom, var(--fw-dirt), var(--fw-iron))', borderColor: 'var(--fw-iron)' }}
                             >
-                                🔍 Detect{detectTarget === 0 ? ' — Start Search' : ' (+1)'}
+                                <Icon name="search" /> Detect{detectTarget === 0 ? ' — Start Search' : ' (+1)'}
                             </button>
                         </div>
                     )}
@@ -237,7 +237,7 @@ export function Mine() {
                 return (
                     <div className="frontier-panel space-y-3">
                         <div>
-                            <h3 className="text-sm font-semibold text-frontier-dust">🤠 Transport</h3>
+                            <h3 className="text-sm font-semibold text-frontier-dust"><Icon name="hat" /> Transport</h3>
                             <p className="text-xs text-frontier-iron mt-0.5">
                                 Automatically hauls gold to town — capacity grows with driver level
                             </p>
@@ -246,9 +246,10 @@ export function Mine() {
                             <div className="space-y-1">
                                 <div className="flex items-center justify-between text-xs text-frontier-aged">
                                     <span>
+                                        <Icon name={isOutbound ? 'go' : 'back'} />{' '}
                                         {isOutbound
-                                            ? `🚗 To Town (${Math.ceil((tripDuration - driverTripTicks) / 60)}s)`
-                                            : `↩️ Returning (${Math.ceil((tripDuration * 2 - driverTripTicks) / 60)}s)`}
+                                            ? `To Town (${Math.ceil((tripDuration - driverTripTicks) / 60)}s)`
+                                            : `Returning (${Math.ceil((tripDuration * 2 - driverTripTicks) / 60)}s)`}
                                     </span>
                                     {isOutbound && (driverCarryingBars > 0 || driverCarryingFlakes > 0) && (
                                         <span className="font-semibold">
@@ -288,7 +289,7 @@ export function Mine() {
                 <div className="frontier-panel space-y-3">
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-semibold text-frontier-bone">🪣 Bucket</span>
+                            <span className="text-sm font-semibold text-frontier-bone"><Icon name="bucket" /> Bucket</span>
                             <span className="text-sm font-semibold text-frontier-ember">
                                 {bucketFilled.toFixed(1)} / {effectiveBucketCap}
                             </span>
@@ -296,47 +297,36 @@ export function Mine() {
                         <ProgressBar name="Bucket" value={bucketFilled} max={effectiveBucketCap} color="amber" isActive={countAssigned(employees, 'miner') > 0 && !bucketIsFull} isFull={bucketIsFull} />
                         <div className="h-5 mt-1 flex items-center justify-center">
                             {isTraveling
-                                ? <span className="text-xs text-frontier-dust font-semibold">🚗 Locked while traveling</span>
+                                ? <span className="text-xs text-frontier-dust font-semibold"><Icon name="walk" /> Locked while traveling</span>
                                 : bucketIsFull
                                     ? <span className="text-xs text-frontier-ember font-semibold">Bucket is full! Empty it to continue scooping.</span>
                                     : patchActive && richDirtInBucket > 0
-                                        ? <span className="text-xs text-frontier-nugget font-semibold">✨ {richDirtInBucket.toFixed(1)} rich dirt in bucket</span>
+                                        ? <span className="text-xs text-frontier-nugget font-semibold"><Icon name="sparkle" /> {richDirtInBucket.toFixed(1)} rich dirt in bucket</span>
                                         : null
                             }
                         </div>
                     </div>
 
-                    <div className="flex justify-center">
-                        <SpriteAnimation
-                            src={minerDigSrc}
-                            frameWidth={185} frameHeight={293}
-                            totalWidth={740} totalHeight={293}
-                            frameCount={4}
-                            rowIndex={0}
-                            fps={6}
-                            displayHeight={96}
-                            playing={scoopAnimating}
-                        />
-                    </div>
+                    <MineScene digging={scoopAnimating} />
 
                     <button
                         onClick={scoopDirt}
                         disabled={bucketIsFull || isTraveling}
-                        className={`w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed${pulse('scoop')}`}
+                        className={`w-full frontier-btn-action action-main${pulse('scoop')}`}
                     >
-                        🪨 Scoop Dirt (+{scoopPower.toFixed(1)}){patchActive ? ' ✨ Rich' : ''}
+                        <Icon name="shovel" /> Scoop Dirt (+{scoopPower.toFixed(1)}){patchActive ? <> <Icon name="sparkle" /> Rich</> : ''}
                     </button>
 
                     {unlockedPanning && (
                         <button
                             onClick={emptyBucket}
                             disabled={bucketFilled === 0 || isTraveling || (hasSluiceBox ? !sluiceHasSpace : !panHasRoomForBucket)}
-                            className={`w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed${pulse('empty')}`}
-                            style={{ background: 'linear-gradient(to bottom, var(--fw-hide), var(--fw-dirt))', borderColor: 'var(--fw-dirt)' }}
+                            className={`w-full frontier-btn-action action-dirt${pulse('empty')}`}
                         >
+                            <Icon name="bucket" />
                             {hasSluiceBox
-                                ? `🪣 Empty Bucket → Sluice (+${bucketFilled.toFixed(1)})`
-                                : `🪣 Empty Bucket → Pan (+${bucketFilled.toFixed(1)})`
+                                ? `Empty Bucket → Sluice (+${bucketFilled.toFixed(1)})`
+                                : `Empty Bucket → Pan (+${bucketFilled.toFixed(1)})`
                             }
                         </button>
                     )}
@@ -356,7 +346,7 @@ export function Mine() {
                     return (
                         <div className="frontier-panel space-y-3">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-sm font-semibold text-frontier-bone">⚙️ Heavy Machinery</h3>
+                                <h3 className="text-sm font-semibold text-frontier-bone"><Icon name="gear" /> Heavy Machinery</h3>
                                 <span className={`text-xs font-bold px-2 py-0.5 rounded-sm ${fueled ? 'bg-frontier-sage/20 text-frontier-sage' : 'bg-frontier-rust/20 text-frontier-rust'}`}>
                                     {fueled ? 'RUNNING' : 'OUT OF FUEL'}
                                 </span>
@@ -365,7 +355,7 @@ export function Mine() {
                             {/* Fuel gauge */}
                             <div className="space-y-1">
                                 <div className="flex items-center justify-between text-xs text-frontier-dust">
-                                    <span>⛽ Fuel Tank</span>
+                                    <span><Icon name="fuel" /> Fuel Tank</span>
                                     <span className="font-semibold text-frontier-bone">{fuelTank.toFixed(1)} / {FUEL_TANK_CAP} gal</span>
                                 </div>
                                 <div {...barProps('Fuel tank', fuelTank, FUEL_TANK_CAP, `${fuelTank.toFixed(1)} of ${FUEL_TANK_CAP} gallons`, 'meter')} className="h-2.5 rounded-sm bg-frontier-iron/30 overflow-hidden">
@@ -380,7 +370,7 @@ export function Mine() {
                             <div className="space-y-1.5 text-xs">
                                 {hasExcavator && (
                                     <div className="flex items-center justify-between">
-                                        <span className="text-frontier-dust">🚜 Excavator</span>
+                                        <span className="text-frontier-dust"><Icon name="excavator" /> Excavator</span>
                                         <span className={fueled ? 'text-frontier-sage font-semibold' : 'text-frontier-iron'}>
                                             {fueled ? `×${EXCAVATOR_MINE_MULT} mining rate` : 'idle — no fuel'}
                                         </span>
@@ -388,7 +378,7 @@ export function Mine() {
                                 )}
                                 {hasWashplant && (
                                     <div className="flex items-center justify-between">
-                                        <span className="text-frontier-dust">🏭 Wash Plant</span>
+                                        <span className="text-frontier-dust"><Icon name="plant" /> Wash Plant</span>
                                         <span className={fueled ? 'text-frontier-sage font-semibold' : 'text-frontier-iron'}>
                                             {fueled ? `×${WASHPLANT_SLUICE_MULT} sluice speed` : 'idle — no fuel'}
                                         </span>
@@ -405,7 +395,7 @@ export function Mine() {
                         <div>
                             <div className="flex items-center justify-between mb-1">
                                 <Tooltip content={<>Sluice gear ×{sluiceGear} — adds {(getAssignedPower(employees, 'sluiceOperator') * SLUICE_EXTRACTION_RATE * sluiceGear).toFixed(4)} to extraction rate per sluice operator power</>}>
-                                    <span className="text-sm font-semibold text-frontier-bone underline decoration-dotted cursor-help">🚿 Sluice Box</span>
+                                    <span className="text-sm font-semibold text-frontier-bone underline decoration-dotted cursor-help"><Icon name="drop" /> Sluice Box</span>
                                 </Tooltip>
                                 <span className="text-sm font-semibold text-frontier-dust">
                                     {sluiceBoxFilled.toFixed(1)} / {effectivePanCap}
@@ -423,7 +413,7 @@ export function Mine() {
 
                         <div>
                             <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-semibold text-frontier-bone">🌿 Miner's Moss</span>
+                                <span className="text-sm font-semibold text-frontier-bone"><Icon name="sprig" /> Miner's Moss</span>
                                 <span className="text-sm font-semibold text-frontier-dust">
                                     {minersMossFilled.toFixed(1)} / {mossCapacity}
                                 </span>
@@ -434,9 +424,9 @@ export function Mine() {
                         <button
                             onClick={cleanMoss}
                             disabled={minersMossFilled === 0 || panIsFull || isTraveling}
-                            className="w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full frontier-btn-action action-moss"
                         >
-                            🌿 Clean Moss → Pan (+3 paydirt)
+                            <Icon name="sprig" /> Clean Moss → Pan (+3 paydirt)
                         </button>
                         {employees.length > 0 && (
                             <div className="pt-1 border-t border-frontier-iron/20">
@@ -453,7 +443,7 @@ export function Mine() {
                             <div className="flex items-center justify-between mb-1">
                                 <Tooltip content={<>Pan power ×{panPower.toFixed(2)} — scales gold per pan click. Base extract: {BASE_EXTRACTION.toFixed(3)}</>}>
                                     <span className="text-sm font-semibold text-frontier-bone underline decoration-dotted cursor-help">
-                                        🥘 Pan
+                                        <Icon name="pan" /> Pan
                                     </span>
                                 </Tooltip>
                                 <span className="text-sm font-semibold text-frontier-dust">
@@ -464,7 +454,7 @@ export function Mine() {
                             <ProgressBar name="Pan" value={panFilled} max={effectivePanCap} color="yellow" isActive={countAssigned(employees, 'prospector') > 0 && !panIsFull} isFull={panIsFull} />
                             <div className="h-5 mt-1 flex items-center justify-center">
                                 {isTraveling
-                                    ? <span className="text-xs text-frontier-dust font-semibold">🚗 Locked while traveling</span>
+                                    ? <span className="text-xs text-frontier-dust font-semibold"><Icon name="walk" /> Locked while traveling</span>
                                     : panIsFull
                                         ? <span className="text-xs text-frontier-ember font-semibold">Pan is full! Start panning to make room.</span>
                                         : !hasSluiceBox && !panHasRoomForBucket && bucketFilled > 0
@@ -477,10 +467,9 @@ export function Mine() {
                         <button
                             onClick={panForGold}
                             disabled={panFilled <= 0 || isTraveling}
-                            className={`w-full frontier-btn-primary disabled:opacity-50 disabled:cursor-not-allowed${pulse('pan')}`}
-                            style={{ background: 'linear-gradient(to bottom, var(--fw-nugget), var(--fw-hide))', borderColor: 'var(--fw-hide)' }}
+                            className={`w-full frontier-btn-action action-gold${pulse('pan')}`}
                         >
-                            ✨ Pan for Gold (-1,{' '}
+                            <Icon name="pan" /> Pan for Gold (-1,{' '}
                             <Tooltip focusable={false} content={<>Pan power ×{panPower.toFixed(2)} · base extract {BASE_EXTRACTION.toFixed(3)}{extractionRate > BASE_EXTRACTION ? ` + sluice ${(extractionRate - BASE_EXTRACTION).toFixed(3)}` : ''}</>}>
                                 <span className="underline decoration-dotted decoration-frontier-bone/60 cursor-help">+{goldPerPan.toFixed(2)} gold</span>
                             </Tooltip>
@@ -500,7 +489,7 @@ export function Mine() {
                     <div className="frontier-panel space-y-3">
                         <div>
                             <div className="flex items-center justify-between mb-1">
-                                <h3 className="text-sm font-semibold text-frontier-bone">🔥 Furnace</h3>
+                                <h3 className="text-sm font-semibold text-frontier-bone"><Icon name="flame" /> Furnace</h3>
                                 <Tooltip content={<>Smelt rate: {SMELT_RATE_BASE} base × {furnaceGear} gear = {SMELT_RATE_BASE * furnaceGear} oz/sec</>}>
                                     <span className="text-xs text-frontier-ember underline decoration-dotted cursor-help">
                                         {SMELT_RATE_BASE * furnaceGear} oz/sec
@@ -524,7 +513,7 @@ export function Mine() {
                                 disabled={isTraveling || gold <= 0 || furnaceFilled >= FURNACE_CAPACITY}
                                 className="flex-1 frontier-btn-secondary text-sm"
                             >
-                                🔥 Load flakes ({Math.min(gold, FURNACE_CAPACITY - furnaceFilled).toFixed(1)} oz)
+                                <Icon name="flame" /> Load flakes ({Math.min(gold, FURNACE_CAPACITY - furnaceFilled).toFixed(1)} oz)
                             </button>
                             <button
                                 onClick={toggleFurnace}
@@ -537,20 +526,20 @@ export function Mine() {
                                 }`}
                                 style={!furnaceRunning ? { color: 'var(--fw-sage)' } : {}}
                             >
-                                {furnaceRunning ? '⏹ Off' : '▶ On'}
+                                <Icon name={furnaceRunning ? 'stop' : 'play'} />{furnaceRunning ? 'Off' : 'On'}
                             </button>
                         </div>
 
                         {goldAtMine > 0 && (
                             <p className="text-xs text-frontier-dust text-center">
-                                ⛰️ {goldAtMine.toFixed(2)} oz flakes at mine (undelivered)
+                                <Icon name="mountain" /> {goldAtMine.toFixed(2)} oz flakes at mine (undelivered)
                             </p>
                         )}
 
                         {furnaceBars > 0 && (
                             <div className="flex items-center justify-between p-2 bg-frontier-nugget/10 border border-frontier-nugget/30 rounded-sm">
                                 <div className="text-sm font-semibold text-frontier-bone">
-                                    <div>🧱 {furnaceBars.toFixed(2)} oz bars ready</div>
+                                    <div><Icon name="bars" /> {furnaceBars.toFixed(2)} oz bars ready</div>
                                 </div>
                                 <button
                                     onClick={collectBars}
@@ -564,9 +553,9 @@ export function Mine() {
 
                         {(goldBarsAtMine > 0 || goldBarsCertified > 0) && (
                             <div className="p-2 bg-frontier-nugget/10 border border-frontier-nugget/30 rounded-sm text-sm font-semibold text-frontier-bone">
-                                <div>🧱 {goldBarsAtMine.toFixed(2)} oz bars at mine</div>
+                                <div><Icon name="bars" /> {goldBarsAtMine.toFixed(2)} oz bars at mine</div>
                                 {goldBarsCertified > 0 && (
-                                    <div className="text-xs text-frontier-nugget">⚖️ {goldBarsCertified.toFixed(2)} oz certified → {(goldBarsCertified * GOLD_BAR_CERTIFIED_BONUS).toFixed(2)} oz on delivery</div>
+                                    <div className="text-xs text-frontier-nugget"><Icon name="scales" /> {goldBarsCertified.toFixed(2)} oz certified → {(goldBarsCertified * GOLD_BAR_CERTIFIED_BONUS).toFixed(2)} oz on delivery</div>
                                 )}
                                 {driverPower > 0 && (
                                     <div className="text-xs text-frontier-sage">Driver will haul bars to town</div>
@@ -595,7 +584,7 @@ export function Mine() {
             {/* Dev debug overlay */}
             {devMode && (
                 <div className="p-4 bg-frontier-coal/80 border-2 border-dashed border-frontier-iron rounded-sm space-y-3 text-xs font-body">
-                    <h3 className="font-bold text-frontier-dust uppercase tracking-wide text-xs">🛠️ Debug</h3>
+                    <h3 className="font-bold text-frontier-dust uppercase tracking-wide text-xs"><Icon name="wrench" /> Debug</h3>
                     <div>
                         <div className="flex justify-between mb-1 text-frontier-iron">
                             <span>Bucket</span>

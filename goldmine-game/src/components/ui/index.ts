@@ -8,3 +8,5 @@ export { MachineCard } from './MachineCard';
 export { InvestmentCard } from './InvestmentCard';
 export { PrestigeModal } from './PrestigeModal';
 export { WhatsNewModal } from './WhatsNewModal';
+export { Icon } from './Icon';
+export type { IconName } from './iconNames';

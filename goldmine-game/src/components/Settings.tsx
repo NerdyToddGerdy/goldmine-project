@@ -2,6 +2,7 @@ import { gameStore, useGameStore } from "../store/gameStore";
 import { SCHEMA_VERSION } from "../store/schema";
 import { CHANGELOG } from "../data/changelog";
 import { formatNumber } from "../utils/format";
+import { Icon } from "./ui";
 import { useState, useRef } from "react";
 
 function ChangelogSection() {
@@ -14,7 +15,7 @@ function ChangelogSection() {
                 aria-expanded={open}
                 className="w-full flex items-center justify-between text-sm font-semibold text-frontier-bone text-left"
             >
-                <span className="font-display tracking-wide">📋 Changelog</span>
+                <span className="font-display tracking-wide"><Icon name="scroll" /> Changelog</span>
                 <span className="text-xs text-frontier-dust font-body">{open ? '▲ Hide' : '▼ Show'}</span>
             </button>
 
@@ -122,7 +123,7 @@ export function Settings() {
 
     return (
         <div className="space-y-6">
-            <h2 className="font-display text-base text-frontier-bone tracking-wide">⚙️ Settings</h2>
+            <h2 className="font-display text-base text-frontier-bone tracking-wide"><Icon name="gear" /> Settings</h2>
 
             {/* Stats */}
             <div className="frontier-card border-2 rounded-sm p-3 space-y-2">

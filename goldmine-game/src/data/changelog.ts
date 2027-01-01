@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.34.5',
+        date: '2026-12-31',
+        title: 'A mine you can see',
+        changes: [
+            'The Mine Site now shows your claim: it fills in as you buy equipment, hire crew and reach new seasons',
+            'Bigger, clearer action buttons. Scoop Dirt no longer fades in and out',
+            'New drawn icons in place of emoji on the Mine screen and tabs',
+        ],
+    },
+    {
         version: 'v1.34.4',
         date: '2026-12-31',
         title: 'Easier to read and use without a mouse',

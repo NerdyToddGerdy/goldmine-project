@@ -1,5 +1,6 @@
 import { useGameStore } from '../store/gameStore';
 import { gameStore } from '../store/gameStore';
+import { Icon } from './ui';
 
 const TYPE_STYLES = {
     success: 'frontier-toast-success',
@@ -9,11 +10,11 @@ const TYPE_STYLES = {
 };
 
 const TYPE_ICONS = {
-    success: '✅',
-    info: 'ℹ️',
-    warning: '⚠️',
-    error: '❌',
-};
+    success: 'check',
+    info: 'info',
+    warning: 'warning',
+    error: 'cross',
+} as const;
 
 export function ToastContainer() {
     const toasts = useGameStore((s) => s.toasts);
@@ -26,7 +27,7 @@ export function ToastContainer() {
                     key={toast.id}
                     className={`flex items-start gap-3 px-4 py-3 rounded-sm border text-frontier-bone shadow-lg pointer-events-auto animate-slide-in font-body ${TYPE_STYLES[toast.type]}`}
                 >
-                    <span aria-hidden="true" className="text-lg flex-shrink-0">{TYPE_ICONS[toast.type]}</span>
+                    <span aria-hidden="true" className="text-lg flex-shrink-0"><Icon name={TYPE_ICONS[toast.type]} /></span>
                     <span className="flex-1 text-sm font-medium">{toast.message}</span>
                     <button
                         onClick={() => gameStore.getState().dismissToast(toast.id)}

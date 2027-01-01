@@ -5,7 +5,7 @@ import {Settings} from "./components/Settings.tsx";
 import {DevPanel} from "./components/DevPanel.tsx";
 import {ResourceBar} from "./components/ResourceBar.tsx";
 import {ToastContainer} from "./components/ToastContainer.tsx";
-import {WhatsNewModal} from "./components/ui";
+import {WhatsNewModal, Icon} from "./components/ui";
 import {useGameLoop} from "./hooks/useGameLoop.ts";
 import {gameStore, useGameStore, getSettlementStage} from "./store/gameStore.ts";
 import {CHANGELOG} from "./data/changelog.ts";
@@ -86,8 +86,8 @@ function App() {
         <div className="sticky top-0 z-10 bg-frontier-coal border-b border-frontier-iron/60 shadow-lg">
             <div className="w-full max-w-4xl mx-auto px-4 pt-4 pb-0">
                 <div className="flex items-baseline justify-between gap-3 mb-2">
-                    <h1 className="font-display text-base text-frontier-nugget tracking-widest uppercase">⛏ Gold Mine Tycoon</h1>
-                    <a href="https://nerdygerdy.net/" className="shrink-0 text-xs text-frontier-aged hover:text-frontier-bone underline underline-offset-2 font-body">More games</a>
+                    <h1 className="font-display text-base text-frontier-nugget tracking-widest uppercase"><Icon name="pick" /> Gold Mine Tycoon</h1>
+                    <a href="https://nerdygerdy.net/" className="relative z-10 shrink-0 inline-flex items-center justify-end min-h-11 min-w-11 -my-3 text-xs text-frontier-aged hover:text-frontier-bone underline underline-offset-2 font-body">More games</a>
                 </div>
 
                 {/* Global Resources */}
@@ -100,7 +100,7 @@ function App() {
                         {...tabProps('main', 'mine', activeTab === 'mine')}
                         className={activeTab === 'mine' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                     >
-                        ⛏️ Mine
+                        <Icon name="pick" /> Mine
                     </button>
                     {unlockedTown && (
                         <button
@@ -108,7 +108,7 @@ function App() {
                         {...tabProps('main', 'town', activeTab === 'town')}
                             className={activeTab === 'town' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                         >
-                            {settlement.emoji} {settlement.name}
+                            <Icon name={seasonNumber > 1 ? 'town' : 'tent'} /> {settlement.name}
                         </button>
                     )}
                     <button
@@ -116,7 +116,7 @@ function App() {
                         {...tabProps('main', 'settings', activeTab === 'settings')}
                         className={`${activeTab === 'settings' ? 'frontier-tab-active' : 'frontier-tab-inactive'} ml-auto`}
                     >
-                        ⚙️ Settings
+                        <Icon name="gear" /> Settings
                     </button>
                     {devMode && (
                         <button
@@ -124,7 +124,7 @@ function App() {
                             {...tabProps('main', 'dev', activeTab === 'dev')}
                             className={activeTab === 'dev' ? 'frontier-tab-active' : 'frontier-tab-inactive'}
                         >
-                            🛠️ Dev
+                            <Icon name="wrench" /> Dev
                         </button>
                     )}
                 </div>

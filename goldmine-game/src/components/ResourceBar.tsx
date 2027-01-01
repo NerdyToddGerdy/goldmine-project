@@ -1,5 +1,6 @@
 import { useGameStore, getAssignedPower, PROSPECTOR_PAN_RATE, SLUICE_EXTRACTION_RATE, BASE_EXTRACTION, MAX_EXTRACTION_RATE, type FloatingNumber } from "../store/gameStore";
 import { formatNumber, formatRate } from "../utils/format";
+import { Icon, type IconName } from "./ui";
 
 export function ResourceBar() {
     const gold = useGameStore((s) => s.gold);
@@ -34,9 +35,9 @@ export function ResourceBar() {
                         label="Gold (Wallet)"
                         value={gold}
                         rate={goldRate}
-                        icon="✨"
+                        icon="nugget"
                         color="yellow"
-                        pendingLine={pendingMine > 0 ? `⛰️ ${formatNumber(pendingMine)} oz at mine` : undefined}
+                        pendingLine={pendingMine > 0 ? <><Icon name="mountain" /> {formatNumber(pendingMine)} oz at mine</> : undefined}
                     />
                     {goldFloats.map((f: FloatingNumber) => (
                         <span key={f.id} className="absolute top-0 right-2 text-xs font-bold text-frontier-nugget animate-float-up pointer-events-none">
@@ -49,7 +50,7 @@ export function ResourceBar() {
                         label="Gold Bars (Town)"
                         value={goldBars}
                         rate={0}
-                        icon="🧱"
+                        icon="bars"
                         color="amber"
                         pendingLine="Sell at Trading Post"
                     />
@@ -70,9 +71,9 @@ function ResourceCard({
     label: string;
     value: number;
     rate: number;
-    icon: string;
+    icon: IconName;
     color: 'amber' | 'cyan' | 'yellow' | 'green';
-    pendingLine?: string;
+    pendingLine?: React.ReactNode;
 }) {
     const colorClasses = {
         amber: {
@@ -112,7 +113,7 @@ function ResourceCard({
                     {label}
                 </div>
                 <div className={`text-base font-semibold tabular-nums ${colors.textValue}`}>
-                    {icon} {formatNumber(value)} oz
+                    <Icon name={icon} className="text-frontier-nugget" /> {formatNumber(value)} oz
                 </div>
                 <div className={`text-xs font-semibold tabular-nums ${rateColor}`}>
                     {formatRate(rate)}
