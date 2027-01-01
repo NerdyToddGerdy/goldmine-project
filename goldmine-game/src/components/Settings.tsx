@@ -16,7 +16,7 @@ function ChangelogSection() {
                 className="w-full flex items-center justify-between text-sm font-semibold text-frontier-bone text-left"
             >
                 <span className="font-display tracking-wide"><Icon name="scroll" /> Changelog</span>
-                <span className="text-xs text-frontier-dust font-body">{open ? '▲ Hide' : '▼ Show'}</span>
+                <span className="text-xs text-frontier-dust font-body"><Icon name={open ? 'up' : 'down'} /> {open ? 'Hide' : 'Show'}</span>
             </button>
 
             {open && (
@@ -143,11 +143,11 @@ export function Settings() {
                 <h3 className="frontier-label">Lifetime Stats</h3>
                 <div className="flex justify-between text-xs">
                     <span className="text-frontier-dust font-body">Total Gold Extracted</span>
-                    <span className="font-semibold tabular-nums text-frontier-nugget font-body">✨ {formatNumber(totalGoldExtracted)} oz</span>
+                    <span className="font-semibold tabular-nums text-frontier-nugget font-body"><Icon name="nugget" /> {formatNumber(totalGoldExtracted)} oz</span>
                 </div>
                 <div className="flex justify-between text-xs">
                     <span className="text-frontier-dust font-body">Season</span>
-                    <span className="font-semibold tabular-nums text-frontier-ember font-body">❄️ {seasonNumber}</span>
+                    <span className="font-semibold tabular-nums text-frontier-ember font-body"><Icon name="snowflake" /> {seasonNumber}</span>
                 </div>
             </div>
 
@@ -166,7 +166,7 @@ export function Settings() {
                             onClick={handleToggleDark}
                             className="frontier-btn-secondary text-xs px-3 py-1.5"
                         >
-                            {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                            <Icon name={darkMode ? 'sun' : 'moon'} /> {darkMode ? 'Light Mode' : 'Dark Mode'}
                         </button>
                     </div>
                 </div>
@@ -181,13 +181,13 @@ export function Settings() {
                             onClick={handleExport}
                             className="flex-1 frontier-btn-secondary text-xs px-3 py-2"
                         >
-                            ⬇️ Export Save
+                            <Icon name="down" /> Export Save
                         </button>
                         <button
                             onClick={handleImportClick}
                             className="flex-1 frontier-btn-secondary text-xs px-3 py-2"
                         >
-                            ⬆️ Import Save
+                            <Icon name="up" /> Import Save
                         </button>
                         <input
                             ref={fileInputRef}
@@ -199,12 +199,12 @@ export function Settings() {
                     </div>
                     {importSuccess && (
                         <div role="status" className="text-xs text-frontier-sage text-center font-semibold font-body">
-                            ✅ Save imported successfully!
+                            <Icon name="check" /> Save imported successfully!
                         </div>
                     )}
                     {importError && (
                         <div role="alert" className="text-xs text-frontier-rust text-center font-semibold font-body">
-                            ❌ {importError}
+                            <Icon name="cross" /> {importError}
                         </div>
                     )}
                 </div>
@@ -226,7 +226,7 @@ export function Settings() {
                             onClick={handleSoftReset}
                             className="frontier-btn-secondary text-xs px-3 py-1.5"
                         >
-                            🔄 Soft Reset
+                            <Icon name="back" /> Soft Reset
                         </button>
                     </div>
 
@@ -249,7 +249,7 @@ export function Settings() {
                                 disabled={hardResetInput !== 'RESET'}
                                 className="frontier-btn-danger text-xs px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                                ⚠️ Hard Reset
+                                <Icon name="warning" /> Hard Reset
                             </button>
                         </div>
                     </div>
@@ -262,7 +262,7 @@ export function Settings() {
                     onClick={() => gameStore.getState().toggleDevMode()}
                     className="text-xs text-frontier-dust hover:text-frontier-aged transition-colors font-body"
                 >
-                    {devMode ? '🛠️ Dev mode ON — Ctrl+Shift+D to toggle' : '🛠️ Enable dev mode'}
+                    <Icon name="wrench" /> {devMode ? 'Dev mode ON — Ctrl+Shift+D to toggle' : 'Enable dev mode'}
                 </button>
             </div>
         </div>

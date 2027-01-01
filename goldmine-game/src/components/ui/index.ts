@@ -9,4 +9,5 @@ export { InvestmentCard } from './InvestmentCard';
 export { PrestigeModal } from './PrestigeModal';
 export { WhatsNewModal } from './WhatsNewModal';
 export { Icon } from './Icon';
+export { IconText } from './IconText';
 export type { IconName } from './iconNames';

@@ -1,4 +1,5 @@
 import { formatNumber } from '../../utils/format';
+import { IconText } from './IconText';
 
 export function UpgradeButton({
     name,
@@ -39,7 +40,7 @@ export function UpgradeButton({
             <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                     <div className="font-semibold text-frontier-coal dark:text-frontier-bone flex items-center gap-2">
-                        {icon && <span>{icon}</span>}
+                        {icon && <span><IconText text={icon} /></span>}
                         <span>{name}</span>
                         {currentLevel !== undefined && (
                             <span className="text-xs text-frontier-dust font-normal">

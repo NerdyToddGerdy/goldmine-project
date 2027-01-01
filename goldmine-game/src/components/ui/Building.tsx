@@ -1,3 +1,4 @@
+import { IconText } from './IconText';
 interface BuildingProps {
     emoji: string;
     name: string;
@@ -30,7 +31,7 @@ export function Building({ emoji, name, locked, lockHint, onClick, children }: B
                             className="w-full flex items-center justify-center gap-1 px-1 py-1"
                             style={{ borderBottom: '1px solid var(--fw-iron)', background: 'color-mix(in srgb, var(--fw-iron) 50%, var(--fw-coal))' }}
                         >
-                            <span className="text-sm opacity-15 leading-none">{emoji}</span>
+                            <span className="text-sm opacity-15 leading-none"><IconText text={emoji} /></span>
                             <span className="text-sm font-bold leading-none" style={{ color: 'var(--fw-dust)' }}>?</span>
                         </div>
 
@@ -93,12 +94,12 @@ export function Building({ emoji, name, locked, lockHint, onClick, children }: B
 
                     {/* Sign board */}
                     <div
-                        className="w-full flex items-center justify-center gap-1 px-1 py-1"
+                        className="w-full min-h-8 flex items-center justify-center gap-1 px-1 py-1"
                         style={{ borderBottom: '1px solid var(--fw-hide)', background: 'var(--fw-aged)' }}
                     >
-                        <span className="text-sm leading-none">{emoji}</span>
+                        <span className="text-sm leading-none"><IconText text={emoji} /></span>
                         <span
-                            className="text-[9px] font-display leading-tight truncate max-w-[52px] uppercase tracking-wide"
+                            className="text-[9px] font-display leading-tight text-center uppercase tracking-wide"
                             style={{ color: 'var(--fw-coal)' }}
                         >
                             {name}

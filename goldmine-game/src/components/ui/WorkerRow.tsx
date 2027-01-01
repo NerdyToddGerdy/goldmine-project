@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { formatNumber } from '../../utils/format';
 
 export function WorkerRow({
@@ -43,12 +44,12 @@ export function WorkerRow({
                     )}
                     {count > 0 && (
                         <div className="text-xs text-frontier-ember mt-1">
-                            💰 ${formatNumber(wage)}/sec total wages
+                            <Icon name="nugget" /> ${formatNumber(wage)}/sec total wages
                         </div>
                     )}
                     {nextHireWage !== undefined && nextHireWage > 0 && (
                         <div className={`text-xs mt-0.5 ${nextHireWouldExceedIncome ? 'text-frontier-rust font-semibold' : 'text-frontier-dust'}`}>
-                            {nextHireWouldExceedIncome ? '⚠️' : '+'} Next hire: +${formatNumber(nextHireWage)}/sec
+                            {nextHireWouldExceedIncome ? <Icon name="warning" /> : '+'} Next hire: +${formatNumber(nextHireWage)}/sec
                         </div>
                     )}
                     {!canHire && playerMoney !== undefined && hireCost - playerMoney > 0 && (

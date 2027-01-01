@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatNumber } from '../../utils/format';
+import { IconText } from './IconText';
 
 export function InvestmentCard({
     name,
@@ -35,7 +36,7 @@ export function InvestmentCard({
         <div className="p-4 frontier-card border-2 rounded-sm space-y-3">
             <div className="flex items-center justify-between">
                 <div className="font-semibold text-frontier-coal dark:text-frontier-bone">
-                    {icon} {name}
+                    <IconText text={icon} /> {name}
                 </div>
                 <div className="text-right">
                     <div className="text-lg font-bold tabular-nums text-frontier-coal dark:text-frontier-bone">

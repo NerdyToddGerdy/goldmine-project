@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
     {
+        version: 'v1.34.6',
+        date: '2026-12-31',
+        title: 'Drawn icons everywhere',
+        changes: [
+            'The Village, its shops, the Hiring Hall, Settings and the New Creek Run screen now use the same drawn icons as the Mine',
+        ],
+    },
+    {
         version: 'v1.34.5',
         date: '2026-12-31',
         title: 'A mine you can see',
