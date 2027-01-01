@@ -128,7 +128,7 @@ export function TownMap({ onOpenPanel }: TownMapProps) {
                                         : 0;
                                     return (
                                         <div key={npcId} className="flex items-center gap-2 p-2 rounded-sm bg-frontier-coal/40 border border-blue-900/40">
-                                            <span aria-hidden="true" className="text-xl"><IconText text={meta.emoji} /></span>
+                                            <span aria-hidden="true" className="text-xl text-frontier-aged"><IconText text={meta.emoji} /></span>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-frontier-bone">{meta.name}</p>
                                                 <p className="text-xs text-frontier-dust">
